@@ -2,31 +2,6 @@
 
 This wiki page details, step-by-step, how I was able to design my RISC-V CPU in Logisim. Logisim is a digital circuit simulator tool, originally created by Dr. Carl Burch. However, the original Logisim has been discontinued. Since then, a different group of developers has been working on fork of Logisim called [Logisim Evolution](https://github.com/logisim-evolution/logisim-evolution). I'll use this to simulate my design. I personally like Logisim since it helps me visualize how my design works before I transition into implementing my CPU in HDL.
 
-# Table of Contents
-- [Part I: Implementing RV32I (Single Cycle Architecture)](#part-i-implementing-rv32i-single-cycle-architecture)
-	- [Memory Units](#memory-units)
-	- [ALU](#alu)
-		- [ADD](#add)
-		- [SUB](#sub)
-		- [Shift Left Logical](#shift-left-logical)
-		- [Set if Less Than (Signed)](#set-if-less-than-signed)
-		- [Set if Less Than (Unsigned)](#set-if-less-than-unsigned)
-		- [XOR](#xor)
-		- [Shift Right Logical](#shift-right-logical)
-		- [Shift Right Arithmetic](#shift-right-arithmetic)
-		- [OR](#or)
-		- [AND](#and)
-	- [CPU Datapath](#cpu-datapath)
-		- [Fetching Instructions](#fetching-instructions)
-		- [ADDI](#addi)
-		- [ALU Datapath](#alu-datapath)
-		- [Store and Load](#store-and-load)
-		- [Conditional Jumps](#conditional-jumps)
-		- [Upper Immediate](#upper-immediate)
-		- [Completing the Base ISA](#completing-the-base-isa)
-- [Part II: Extending RV32I (RV64I)](#part-ii-extending-rv32i-rv64i)
-- [Part III: Implementing RV64I (Pipelined Architecture)](#part-iii-implementing-rv64i-pipelined-architecture)
-
 # Part I: Implementing RV32I (Single Cycle Architecture)
 
 First, I will implement a single-cycle RISC-V processor. It is the simplest architecture to implement and I will use this as a stepping stone to implement more complex, realistic designs.<br>
@@ -98,8 +73,6 @@ According to the RISC-V spec, there are 32 general-purpose registers including a
 
 ![Register_File](https://github.com/user-attachments/assets/ea931b3d-1153-42d7-8280-fce8bdaca4b7)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ## ALU
 
 Up next is the ALU, which is our arithmetic and logical engine. I will use the ALU that has a 3-bit opcode to implement the following functions:
@@ -114,8 +87,6 @@ Up next is the ALU, which is our arithmetic and logical engine. I will use the A
 <br>
 
 I will use the `funct3` bit fields of the instruction to give to the ALU as the "Opcode", which will determine which function to mux out.<br>
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### ADD
 
@@ -160,23 +131,17 @@ Now, all I have to do is cascade 8 CLA4 blocks for a 32-bit adder module.
 
 ![Adder](https://github.com/user-attachments/assets/95e4242f-06e8-489c-83db-3429e80fd39e)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### SUB
 
 I'm going to add to the adder (yes, that pun was intended) by negating the B input. Remember, A - B is simply A + (-B).  I could just put in the "Subtractor module" but I want to share the same adder module for both functions considering in the RISC-V ISA, the SUB instruction is literally just the ADD instruction with one bit change (funct7[5] = 1). I'll use that bit change to mux out a positive or negative secondary operand while keeping the ADD and SUB instruction using the same funct3 ALU opcode. I've also added in a multiplexer to connect the ALU opcode bit field and an additional mux to select between B and -B for addition or subtraction.
 
 ![Add_Sub](https://github.com/user-attachments/assets/6a41d19e-a5a7-4863-a54e-1f8a1e2e8227)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### Shift Left Logical
 
 Up next is the Shift Left Logical (SLL) instruction. This will be a simple addition. I will just add in Logisim's built-in shifter module.
 
 ![Shift_Left_Logical](https://github.com/user-attachments/assets/476d8b25-9d4d-4576-8957-c82ff72d9e2d)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### Set if Less Than (Signed)
 
@@ -207,15 +172,11 @@ Now that I've added flags to the ALU, I can use these flags for comparisons usin
 
 **Note: The reason I omitted one of the conditions for Overflow from the Digital Design book was because I need to take into account that other instructions that need to use the adder such as SLT/SLTU don't share the same opcode as ADD/SUB.**
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### Set if Less Than (Unsigned)
 
 I will do the exact same thing from SLT except this time the comparison will be unsigned. To determine if A < B as unsigned, `¬Cout` must be true.
 
 ![SLTU](https://github.com/user-attachments/assets/c0a29d1f-dc94-4f3b-a24a-29183cc27e91)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### XOR
 
@@ -223,15 +184,11 @@ This one is pretty easy. I just simply added a 32-bit XOR gate for this one.
 
 ![XOR](https://github.com/user-attachments/assets/f86a1101-f363-43c1-9cd3-82415bf64188)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### Shift Right Logical
 
 Similarly to the Shift Left Logical, I will add in the shifter module but instead set it up in Logical Right Shift mode.
 
 ![Shift_Right_Logical](https://github.com/user-attachments/assets/1c6a4149-bb1e-45db-9e08-ef6cfb2d19e0)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### Shift Right Arithmetic
 
@@ -239,15 +196,11 @@ Since the SRA instruction shares the same opcode with SRL, I will use the specia
 
 ![Shift_Right_Arithmetic](https://github.com/user-attachments/assets/e6a23c79-e7ab-4d95-9202-5e59b4a3f30e)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### OR
 
 I just simply added a 32-bit OR gate for this one.
 
 ![OR](https://github.com/user-attachments/assets/b8c8b6d1-0528-4fb5-bda8-663346973435)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### AND
 
@@ -255,15 +208,11 @@ I just simply added a 32-bit AND gate for this one.
 
 ![AND](https://github.com/user-attachments/assets/afd5d1bd-8850-4a9a-9e70-11c7c4365645)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ## CPU Datapath
 
 My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. If I wish to add more to it, I will do that later. Now it's time to connect these blocks together to implement each instruction one at a time.
 
 ![Basic_Blocks_No_Connection](https://github.com/user-attachments/assets/01fb0d39-e527-432e-aafd-e6c9bb04f6e1)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### Fetching Instructions
 
@@ -282,8 +231,6 @@ But to update the program counter and execute the next instruction, I have to ad
 ![Adding_4_to_Program_Counter](https://github.com/user-attachments/assets/6292569f-c020-40f9-86ec-bd67a5c725b1)
 
 With this current setup, the CPU can now fetch sequential instructions by always adding 4 to the current program counter. However, the rest of the components need to be attached and eventually I will need to implement branching logic. That will come later.<br>
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### ADDI
 
@@ -309,8 +256,6 @@ After that, I must make a connection to the Write_Enable input of the Register F
 
 Here is the top-level circuit with the ADDI instruction implemented:
 ![ADDI_Implemented](https://github.com/user-attachments/assets/417fc656-423c-4410-a56c-7750fb2568e5)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### ALU Datapath
 
@@ -350,8 +295,6 @@ This is the completed circuit for the ADD instruction.
 
 ![Completed](https://github.com/user-attachments/assets/d2189e28-3aa5-442b-ae57-61103b2f837d)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### Store and Load
 
 Now all of the ALU operations are implemented and the datapath has been set up for them. It's time to implement memory-based instructions (store/load). To implement the store instructions (SB/SBU/SH/SHU/SW), I have to make more adjustments to the Control Unit. The Control Unit now has to output these signals:
@@ -379,8 +322,6 @@ Because the store instruction now has the immediate bits separated, the CPU need
 For the final piece of the puzzle, now I need to connect Data_Out from the Data Memory block to the Write_Data that is already taken by the ALU Result. I will simply add another multiplexer that will select whether to use the ALU Result or the Data Out from memory. The MemRead output from the Control Unit will act as the selector.
 
 ![Connecting_Memory_to_Regfile](https://github.com/user-attachments/assets/55cdf99c-1ad9-4d96-87de-a249eb45809a)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### Conditional Jumps
 
@@ -416,8 +357,6 @@ With the new BranchFlag output from the Control Unit, I simply just connected th
 
 ![Attaching_BranchFlag](https://github.com/user-attachments/assets/ab66bb61-157c-4a3b-a857-73a6c7bb955b)
 
-[Jump to Table of Contents](#table-of-contents)
-
 ### Upper Immediate
 
 In the Control Unit, I created two more outputs:
@@ -433,8 +372,6 @@ The reason is I may need to create more datapath modifications to accommodate th
 After creating another immediate source, I created other mux to determine the A operand of the ALU. One for the PC for the AUIPC instruction. In that instruction, the ALU will calculate (PC + Immediate[31:12]), so I need to put the Program Counter value into A. For the LUI instruction, I don't want the Regfile to output any of the internal register values since the rs1 and rs2 fields are covered by the Immediate[31:12], so it's possible for a non-zero value to be passed into the Read_Register1 input. To counter this, I placed another mux to where if LUI_Flag = 0, the normal Reg1_Out will pass through. If LUI_Flag = 1, a value of zero is passed through since the ALU Result will be (0 + Immediate[31:12]). I don't want a nonzero value added onto the immediate.
 
 ![Top-Level-Circuit](https://github.com/user-attachments/assets/711d90c9-8ad1-4674-b2c7-575969fa341d)
-
-[Jump to Table of Contents](#table-of-contents)
 
 ### Completing the Base ISA
 
@@ -754,18 +691,10 @@ Main:
 
 We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am aware that my architecture leaves much to be desired and there is much room for improvement. The first step beyond this design is to extend the architecture to support 64 bits since Logisim is capable of handling 64 bit data for the memory elements.
 
-
-[Jump to Table of Contents](#table-of-contents)
-
-
 # Part II: Extending RV32I (RV64I)
 
 [TBD]
 
-[Jump to Table of Contents](#table-of-contents)
-
 # Part III: Implementing RV64I (Pipelined Architecture)
 
 [TBD]
-
-[Jump to Table of Contents](#table-of-contents)

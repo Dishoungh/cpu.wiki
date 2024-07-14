@@ -33,7 +33,7 @@ First, I will implement a single-cycle RISC-V processor. It is the simplest arch
 
 ## Memory Units
 
-Using Chapter 7 from the Digital Design book to guide my datapath, I will start by adding the memory units of the CPU. Since I'm doing a single-cycle design, I will need to separate the program and data memories, making this a classic [Harvard-style architecture](https://www.geeksforgeeks.org/harvard-architecture/#).<br>
+I will start by adding the memory units of the CPU. Since I'm doing a single-cycle design, I will need to separate the program and data memories, making this a classic [Harvard-style architecture](https://www.geeksforgeeks.org/harvard-architecture/#).<br>
 
 The memory units I will add are:
 - Data Memory
@@ -115,8 +115,6 @@ Up next is the ALU, which is our arithmetic and logical engine. I will use the A
 
 I will use the `funct3` bit fields of the instruction to give to the ALU as the "Opcode", which will determine which function to mux out.<br>
 
-**Note: Since the Digital Design book is only implementing a small subset of the ISA, I will be deviating a little bit from the book.**
-
 [Jump to Table of Contents](#table-of-contents)
 
 ### ADD
@@ -140,8 +138,6 @@ For a classic full adder, it combines 2 half adders along with an OR gate for th
 For our CLA, I will preemptively generate 4 carry bits with one singular carry in. I could try to generate all 32 carry bits, but that is not reasonable. 4 carry bits is large enough at that. One of the biggest pitfalls of the CLA is while it is fast, it gets complex and way too time-consuming to create for a large number of bits. The only reason I even managed to create a CLA4 block was at least Logisim allowed me to copy and paste the same sub-circuit.<br>
 
 For me to create a 32 bit adder with this sub-block, I will need to cascade the CLA4 block 8 times. Yes, that means carry bits will still ripple through these CLA blocks, but having 8 carry bits ripple is a lot better than 32 for a classical Ripple Carry Adder. In a logic simulator that doesn't take propagation delay into account, it doesn't matter, but I still wanted to implement this for my own learning purposes.<br>
-
-Using the formula in the Comp Org book (page 1197 and 1198):
 
 Propagate: `Pi = Ai ⊕ Bi`<br>
 Generate: `Gi = Ai ∧ Bi`<br>

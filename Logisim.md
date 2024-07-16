@@ -693,6 +693,61 @@ We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am 
 
 # Part II: Extending RV32I (RV64I)
 
+Just for fun, I want to extend my 32-bit CPU into a 64-bit one and design it to accommodate the RV64I ISA. According to the released spec, RV64I widens XLEN (register data length) to 64 bits. The instructions are still all 32 bits, which makes things easy for me to port over my design. There are, however, some extra instructions and changes I need to make:
+
+- ADDIW: Adds the sign-extended 12-bit immediate to rs1 and produces a 32-bit result, ignoring overflow. Basically, the result's upper 32 bits will be zeroed out.
+- ADDW/SUBW: Adds or subtracts rs1 and rs2's 32-bit values and produce a 32-bit result, ignoring overflows.
+- SLLI/SRLI/SRAI: Instruction[25] is now used as shamt[5]. In RV32I, that bit was zero since the shift amount (shamt) field was only 5 bits. For RV64I, it's 6 bits. 
+- SLLIW/SRLIW/SRAIW: Uses the original RV32I instruction where the shamt field is limited to 5 bits. Instruction[25] is reserved (zeroed out) and whatever the result from these instructions are will have their upper 32 bits zeroed out for a proper 32-bit.
+- LD loads a 64-bit value to rd.
+- LW loads a 32-bit value from memory and sign-extends the value to 64-bits. `LWU` instruction is added to not sign extend the result to 64-bits. 
+
+## Upgrading the Regfile
+
+First thing I need to do to upgrade my CPU to 64 bits is to change the internal registers in the Internal_Registers block. All I did was change everything from 32 bits to 64 bit lengths.
+
+![Upgrading_Regfile](https://github.com/user-attachments/assets/d0eadb54-3245-4311-9f3d-70e5c23399b1)
+
+## Upgrading the Program Memory
+
+![Upgrading_Program_Memory](https://github.com/user-attachments/assets/8b824b08-491e-4f42-acca-3551bf3f8d57)
+
+## Upgrading the Data Memory
+
+I need to make some slight changes to the RAM block of my data memory unit since we're now adding additional parameters to how we load and store data.
+- Store/Load Byte
+   - Stores/Loads 8 bits (Sign extend value when loading)
+- Store/Load Byte (Unsigned)
+   - Stores/Loads 8 bits (Treats value as unsigned)
+- Store/Load Half Word
+   - Stores/Loads 16 bits (Sign extend value when loading)
+- Store/Load Half Word (Unsigned)
+   - Stores/Loads 16 bits (Treats value as unsigned)
+- Store/Load Word
+   - Stores/Loads 32 bits (Sign extend value when loading)
+- Store/Load Word (Unsigned)
+   - Stores/Loads 32 bits (Treats value as unsigned)
+- Store/Load Long Word
+   - Stores/Loads 64 bits
+
+### RAM Block
+
+In my RAM block, I conveniently have a Size Flag code that was reserved as "Invalid". I can use this to designate "Store/Load Long Word", which will load or store 64 bit long words.
+
+![Upgrading_RAM_Block](https://github.com/user-attachments/assets/bd5d130c-9e82-4741-b85f-0a50b8809396)
+
+### Data Memory Circuit
+
+After upgrading the RAM block, upgrading the outer Data Memory block is simple.
+
+![Upgrading_Data_Memory](https://github.com/user-attachments/assets/9c12910c-4590-4516-a061-fa4eb326a008)
+
+## Upgrading the ALU
+
+[TBD]
+
+## Fixing Incompatible Widths
+
 [TBD]
 
 # Part III: Implementing RV64I (Pipelined Architecture)

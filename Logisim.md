@@ -740,13 +740,58 @@ In my RAM block, I conveniently have a Size Flag code that was reserved as "Inva
 
 After upgrading the RAM block, upgrading the outer Data Memory block is simple.
 
-![Upgrading_Data_Memory](https://github.com/user-attachments/assets/9c12910c-4590-4516-a061-fa4eb326a008)
+![Upgrading_Data_Memory](https://github.com/user-attachments/assets/e203eaec-d9e7-402e-808e-c2033aeba422)
 
 ## Upgrading the ALU
 
-[TBD]
+Upgrading the ALU requires a few changes.
+
+### Adder
+
+I need to add 8 more CLA4 blocks to create a CLA64 block.
+
+![Upgrading_CLA](https://github.com/user-attachments/assets/6bf7d8ee-edbc-4cc8-9197-b7169ab73048)
+
+After upgrading the ALU Adder, upgrading the ALU is simple. I also wanted to rename the "ALU_Src" input to "Negate" to make it more obvious of what it does.
+
+![Upgrading_ALU](https://github.com/user-attachments/assets/6d6a996d-e975-4d27-8582-d4c1ac68aaa2)
+
+## Upgrading the Control Unit
+
+To upgrade the control unit, I want to completely overhaul the control unit. Credit to [sarvel](https://sarvel.xyz/) for bringing this to my attention, but it is more realistic for me to implement the control unit / instruction decoding process via ROM than hardwiring combinational logic. I will save the ROM data contents as `Microcode`. I will also add two additional outputs: WordFlag and Valid. WordFlag signals that a "word instruction" is being executed, which means the upper 32-bits are ignored. The valid signals that a valid instruction is detected. <br>
+
+- Address Bits
+   - Address[6:0] = Opcode
+   - Address[9:7] = funct3
+   - Address[10] = funct7[5]
+   - Address[11] = Negative
+   - Address[12] = Zero
+   - Address[13] = Carry
+   - Address[14] = Overflow
+- Control Bits
+   - Control[2:0] = ALU_Op
+   - Control[3] = Negate
+   - Control[4] = RegWrite
+   - Control[5] = B_Src
+   - Control[6] = MemSigned
+   - Control[7] = MemWrite
+   - Control[8] = MemRead
+   - Control[10:9] = MemSize
+   - Control[11] = Branch
+   - Control[12] = LUI
+   - Control[13] = AUIPC
+   - Control[14] = JAL
+   - Control[15] = JALR
+   - Control[16] = WordFlag
+   - Control[17] = Valid
+
+![Control_Unit_ROM](https://github.com/user-attachments/assets/07438d58-6791-4033-bbab-b6bb3adcc434)
+
+From here, I'll manually go through the different permutations of **valid** instructions and construct the microcode.
 
 ## Fixing Incompatible Widths
+
+In the top level circuit, I need to fix the incompatible widths warnings.
 
 [TBD]
 

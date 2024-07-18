@@ -760,32 +760,6 @@ After upgrading the ALU Adder, upgrading the ALU is simple. I also wanted to ren
 
 To upgrade the control unit, I want to completely overhaul the control unit. Credit to [sarvel](https://sarvel.xyz/) for bringing this to my attention, but it is more realistic for me to implement the control unit / instruction decoding process via ROM than hardwiring combinational logic. I will save the ROM data contents as `Microcode`. I will also add additional outputs. The WordFlag signals that a "word instruction" is being executed, which means the upper 32-bits are ignored.The valid signals that a valid instruction is detected. The branch flags were created so the CPU can determine whether to take a branch later. I don't want that to happen at the control unit (the decoding stage) as I don't think that will be good for when I convert this to a pipelined design later.<br>
 
-- Address Bits
-   - Address[6:0] = Opcode
-   - Address[9:7] = funct3
-   - Address[10] = funct7[5]
-- Control Bits
-   - Control[2:0] = ALU_Op
-   - Control[3] = Negate
-   - Control[4] = RegWrite
-   - Control[5] = B_Src
-   - Control[6] = MemSigned
-   - Control[7] = MemWrite
-   - Control[8] = MemRead
-   - Control[10:9] = MemSize
-   - Control[11] = BEQ_Flag
-   - Control[12] = BNE_Flag
-   - Control[13] = BLT_Flag
-   - Control[14] = BGE_Flag
-   - Control[15] = BLTU_Flag
-   - Control[16] = BGEU_Flag
-   - Control[17] = LUI
-   - Control[18] = AUIPC
-   - Control[19] = JAL
-   - Control[20] = JALR
-   - Control[21] = WordFlag
-   - Control[22] = Valid
-
 ![Control_Unit_ROM](https://github.com/user-attachments/assets/dee04341-4e5e-4c96-9ae3-817ab5a62d21)
 
 ### Microcode Table

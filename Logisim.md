@@ -786,7 +786,7 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
    - Control[21] = WordFlag
    - Control[22] = Valid
 
-![Control_Unit_ROM](https://github.com/user-attachments/assets/2c1df335-f51d-4b93-a117-22f0337f8f64)
+![Control_Unit_ROM](https://github.com/user-attachments/assets/dee04341-4e5e-4c96-9ae3-817ab5a62d21)
 
 ### Microcode Table
 | **Instruction** 	| **funct7[5]** 	| **funct3** 	| **Opcode** 	| **ROM Address** 	| **Valid** 	| **WordFlag** 	| **JALR** 	| **JAL** 	| **AUIPC** 	| **LUI** 	| **BGEU** 	| **BLTU** 	| **BGE** 	| **BLT** 	| **BNE** 	| **BEQ** 	| **MemSize** 	| **MemRead** 	| **MemWrite** 	| **MemSigned** 	| **B_Src** 	| **RegWrite** 	| **Negate** 	| **ALU_Op** 	| **Hexadecimal Control Code** 	|
@@ -910,6 +910,13 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
 | SRAW            	| 1             	| 101        	| 0111011    	| 0x6BB           	| 1         	| 1            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 1          	| 101        	| 0x60001D                     	|
 | OR              	| 0             	| 110        	| 0110011    	| 0x333           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 110        	| 0x400016                     	|
 | AND             	| 0             	| 111        	| 0110011    	| 0x3B3           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 111        	| 0x400017                     	|
+
+### ALU Adjustments
+
+For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag into the ALU so that when it makes calculations, it will ignore the upper 32 bits from the operands and the result.
+
+![ALU_Adjustments](https://github.com/user-attachments/assets/dfecf9ee-f10a-4e03-ae00-71166a122b72)
+![Datapath_Adjustments](https://github.com/user-attachments/assets/7727a99f-27c2-4d68-a1e2-2ae489afb610)
 
 ## Fixing Incompatible Widths
 

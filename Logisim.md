@@ -918,9 +918,7 @@ For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag int
 ![ALU_Adjustments](https://github.com/user-attachments/assets/dfecf9ee-f10a-4e03-ae00-71166a122b72)
 ![Datapath_Adjustments](https://github.com/user-attachments/assets/7727a99f-27c2-4d68-a1e2-2ae489afb610)
 
-## Fixing Incompatible Widths
-
-In the top level circuit, I need to fix the incompatible widths warnings. I also pulled the branch flags from the control unit to be determined later in the execution stage for when I inevitably convert this to a pipelined design. For "word instructions", I added a mux to select between ignoring the upper 32 bits or not.
+### Adjusting the Program Code
 
 [TBD]
 

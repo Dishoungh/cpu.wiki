@@ -1058,7 +1058,7 @@ Test_I_Type: // This function tests: ADDI, ADDIW, SLLI, SLLIW, SLTI, SLTIU, XORI
 0x0198: 0x00000000403E5E9B
 
 // x28 = -5 (ADDIW x28, x0, -5)
-0x01A0: 0x00000000ffB00E1B
+0x01A0: 0x00000000FFB00E1B
 
 // x29 = x28 < 5 = 1 (SLTI x29, x28, 5)
 0x01A8: 0x00000000005E2E93
@@ -1140,7 +1140,7 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 0x0268: 0x0000000000A00313
 
 // x5 = x5 + 1 (ADDI x5, x5, 1)
-0x0270: 0x00128293
+0x0270: 0x0000000000128293
 
 // Branch back 1 instruction if x5 = x0 (BEQ x5, x0 -4)
 0x0278: 0x00000000FE028EE3

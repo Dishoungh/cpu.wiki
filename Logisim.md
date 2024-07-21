@@ -897,8 +897,8 @@ For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag int
 Because there are some added instructions and XLEN now equals 64, there is some slight adjustment to the sample program I created.
 
 ```
-//Jump to "Main" (PC = PC + ???; PC + 8 --> x0) (JAL x0, ???)
-0x0000: 0x000000001800006F
+//Jump to "Main" (PC = PC + 768; PC + 8 --> x0) (JAL x0, 768)
+0x0000: 0x000000003000006F
 0x0008: 0x0000000000000000
 
 Test_LUI_ADDI_ADDIW: // This function tests the LUI + ADDI + ADDIW instructions to place 32-bit words into a register
@@ -1007,208 +1007,242 @@ Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU,
 // x7 = x5 >> x6 = 0xFFFFFFFFFFFFFFF1 (SRAW x7, x5, x6)
 0x0118: 0x000000004062D3BB
 
-// Jump back to call to "Test_R_Type"; PC + 4 --> x19 (JALR x19, 0(x1))
+// Jump back to call to "Test_R_Type"; PC + 8 --> x19 (JALR x19, 0(x1))
 0x0120: 0x00000000000089E7
 0x0128: 0x0000000000000000
 
 ---------------------------------------------------------------------------------------------------------
 
-Test_I_Type: // This function tests: ADDI, SLLI, SLLIW, SLTI, SLTIU, XORI, SRLI, SRLIW, SRAI, SRAIW, ORI, and ANDI
+Test_I_Type: // This function tests: ADDI, ADDIW, SLLI, SLLIW, SLTI, SLTIU, XORI, SRLI, SRLIW, SRAI, SRAIW, ORI, and ANDI
 
-// x28 = 50 (ADDI x28, x0, 50)
-0x0A0: 0x03200E13
+// x28 = 1 = 0x000000000000001 (ADDI x28, x0, 1)
+0x0130: 0x0000000000100E13
 
-// x28 = x28 - 60 = -10 (ADDI x28, x28, -60)
-0x0A4: 0xFC4E0E13
+// x28 = x28 << 32 = 0x0000000100000000 (SLLI x28, x28, 32)
+0x0138: 0x00000000020E1E13
 
-// x29 = 1 (ADDI x29, x0, 1)
-0x0A8: 0x00100e93
+// x28 = x28 + 1 = 0x0000000100000001 (ADDI x28, x28, 1)
+0x0140: 0x00000000001E0E13
 
-// x29 = x29 << 16 = 0x00000001 << 16 = 0x00010000 (SLLI x29, x29, 16)
-0x0AC: 0x010E9E93
+// x28 = x28 + 1 (32 bit) = 0x0000000000000002 (ADDIW x28, x28, 1)
+0x0148: 0x00000000001E0E1B
 
-// x30 = -1000 (ADDI x30, x0, -1000)
-0x0B0: 0xC1800F13
+// x28 = x28 << 32 = 0x0000000200000000 (SLLI x28, x28, 32)
+0x0150: 0x00000000020E1E13
 
-// x31 = x30 < 1000 (Signed) = 1 (SLTI x31, x30, 1000)
-0x0B4: 0x3E8F2F93
+// x28 = x28 + 1 = 0x0000000100000001 (ADDI x28, x28, 1)
+0x0158: 0x00000000001E0E13
 
-// x31 = x30 < 1000 (Unsigned) = 0 (SLTIU x31, x30, 1000)
-0x0B8: 0x3E8F3F93
+// x28 = x28 << 1 (32 bit) = 0x0000000000000002 (SLLIW x28, x28, 1)
+0x0160: 0x00000000001E1E1B
 
-// x31 = x28 ^ -1 = 0xFFFFFFF6 ^ 0xFFFFFFFF = 0x00000009 (XORI x31, x28, -1)
-0x0BC: 0xFFFE4F93
+// x28 = x28 << 31 = 0x0000000100000000 (SLLI x28, x28, 31)
+0x0168: 0x0000000001FE1E13
 
-// x28 = 0x80000000 (LUI x28, 524288)
-0x0C0: 0x80000E37
+// x28 = x28 + 1 = 0x0000000100000001 (ADDI x28, x28, 1)
+0x0170: 0x00000000001E0E13
 
-// x29 = x28 >> 31 = 0x80000000 >> 31 = 0x00000001 (SRLI x29, x28, 31)
-0x0C4: 0x01FE5E93
+// x28 = x28 << 31 = 0x8000000080000000 (SLLI x28, x28, 31)
+0x0178: 0x0000000001FE1E13
 
-// x29 = x28 >> 31 = 0x80000000 >> 31 = 0xFFFFFFFF (SRAI x29, x28, 31)
-0x0C8: 0x41FE5E93
+// x29 = x28 >> 3 = 0x1000000010000000 (SRLI x29, x28, 3)
+0x0180: 0x00000000003E5E93
 
-// x30 = 0x12345000 (LUI x30, 74565)
-0x0CC: 0x12345F37
+// x29 = x28 >> 3 (32 bit) = 0x0000000010000000 (SRLIW x29, x28, 3)
+0x0188: 0x00000000003E5E9B
 
-// x28 = x30 | 1656 = 0x12345000 | 0x00000678 = 0x12345678 (ORI x28, x30, 1656)
-0x0D0: 0x678F6E13
+// x29 = x28 >> 3 = 0xF000000010000000 (SRAI x29, x28, 3)
+0x0190: 0x00000000403E5E93
 
-// x29 = x28 & 1453 = 0x12345678 & 0x000005AD = 0x00000428 (ANDI x29, x28, 1453)
-0x0D4: 0x5ADE7E93
+// x29 = x28 >> 3 (32 bit) = 0xFFFFFFFFF0000000 (SRAIW x29, x28, 3)
+0x0198: 0x00000000403E5E9B
 
-// Jump back to call to "Test_I_Type"; PC + 4 --> x0 (JALR x0, 0(x1))
-0x0D8: 0x00008067
-0x0DC: 0x00000000
+// x28 = -5 (ADDIW x28, x0, -5)
+0x01A0: 0x00000000ffB00E1B
+
+// x29 = x28 < 5 = 1 (SLTI x29, x28, 5)
+0x01A8: 0x00000000005E2E93
+
+// x29 = x28 < 5 (Unsigned) = 0 (SLTIU x29, x28, 5)
+0x01B0: 0x00000000005E3E93
+
+// x29 = x28 ^ -2048 = 0xFFFFFFFFFFFFFFFB ^ 0xFFFFFFFFFFFFF800 = 0x00000000000007FB (XORI x29, x28, -2048)
+0x01B8: 0x00000000800E4E93
+
+// x29 = x28 | -2048 = 0xFFFFFFFFFFFFFFFB | 0xFFFFFFFFFFFFF800 = 0xFFFFFFFFFFFFFFFB (ORI x29, x28, -2048)
+0x01C0: 0x00000000800E6E93
+
+// x29 = x28 & 1452 = 0xFFFFFFFFFFFFFFFB & 0x00000000000005AC = 0x00000000000005A8 (ANDI x29, x28, 1452)
+0x01C8: 0x000000005ACE7E93
+
+// Jump back to call to "Test_I_Type"; PC + 8 --> x0 (JALR x0, 0(x1))
+0x01D0: 0x0000000000008067
+0x01D8: 0x0000000000000000
 
 ---------------------------------------------------------------------------------------------------------
 
 Test_Load_Store: // This function tests: SB, SH, SW, SD, LB, LBU, LH, LHU, LW, LWU, and LD
 
-// x5 = 77 (ADDI x5, x0, 77)
-0x0E0: 0x04D00293
+// x5 = 0xFFFFFFFFDEADC000 (LUI x5, 912092)
+0x01E0: 0x00000000DEADC2B7
 
-// Mem[x0 + 0] = x5 (SB x5, 0(x0))
-0x0E4: 0x00500023
+// x5 = x5 - 273 = 0xFFFFFFFFDEADBEEF (ADDI x5, x5, -273)
+0x01E8: 0x00000000EEF28293
 
-// x6 = -87 = 0xFFFFFFA9 (ADDI x6, x0, -87)
-0x0E8: 0xFA900313
+// x6 = 0 (ADDI x6, x0, 0)
+0x01F0: 0x0000000000000313
 
-// Mem[x0 + 1] = x6 (SB x6, 1(x0))
-0x0EC: 0x006000A3
+// Mem[x6 + 0] = x5 (Byte) = 0xEF (SB x5, 0(x6))
+0x01F8: 0x0000000000530023
 
-// x5 = x5 << 8 = 0x4D << 8 = 0x00004D00 (SLLI x5, x5, 8)
-0x0F0: 0x00829293
+// Mem[x6 + 8] = x5 (Half Word) = 0xBEEF (SH x5, 8(x6))
+0x0200: 0x0000000000531423
 
-// x5 = x5 | 0xF1 = 0x00004DF1 (ORI x5, x5, 241)
-0x0F4: 0x0F12E293
+// Mem[x6 + 16] = x5 (Word) = 0xDEADBEEF (SW x5, 16(x6))
+0x0208: 0x0000000000532823
 
-// Mem[x0 + 2] = x5 (SH x5, 2(x0))
-0x0F8: 0x00501123
+// Mem[x6 + 24] = x5 (Double Word) = 0xFFFFFFFFDEADBEEF (SD x5, 24(x6))
+0x0210: 0x0000000000533C23
 
-// x5 = x5 << 16 = 0x00004DF1 << 16 = 0x4DF10000 (SLLI x5, x5, 16)
-0x0FC: 0x01029293
+// x7 = Mem[x6 + 0] (Signed Byte) = 0xFFFFFFFFFFFFFFEF (LB x7, 0(x6))
+0x0218: 0x0000000000030383
 
-// x5 = x5 | 0x3FA = 0x4DF103FA (ORI x5, x5, 1018)
-0x100: 0x3FA2E293
+// x7 = Mem[x6 + 0] (Unsigned Byte) = 0x00000000000000EF (LBU x7, 0(x6))
+0x0220: 0x0000000000034383
 
-// Mem[x0 + 4] = x5 (SW x5, 4(x0))
-0x104: 0x00502223
+// x7 = Mem[x6 + 8] (Signed Halfword) = 0xFFFFFFFFFFFFBEEF (LH x7, 8(x6))
+0x0228: 0x0000000000831383
 
-// x28 = Mem[x0 + 0] = 0x4D (LB x28, 0(x0))
-0x108: 0x00000E03
+// x7 = Mem[x6 + 8] (Unsigned Halfword) = 0x000000000000BEEF (LHU x7, 8(x6))
+0x0230: 0x0000000000835383
 
-// x28 = Mem[x0 + 1] = 0xFFFFFFA9 = -87 (LB x28, 1(x0))
-0x10C: 0x00100E03
+// x7 = Mem[x6 + 16] (Signed Word) = 0xFFFFFFFFDEADBEEF (LW x7, 16(x6))
+0x0238: 0x0000000001032383
 
-// x29 = Mem[x0 + 1] = 0x000000A9 = 169 (LBU x29, 1(x0))
-0x110: 0x00104e83
+// x7 = Mem[x6 + 16] (Unsigned Word) = 0x00000000DEADBEEF (LWU x7, 16(x6))
+0x0240: 0x0000000001036383
 
-// x30 = Mem[x0 + 2] = 0x00004DF1 (LH x30, 2(x0))
-0x114: 0x00201F03
+// x7 = Mem[x6 + 24] (Double Word) = 0xFFFFFFFFDEADBEEF (LD x7, 24(x6))
+0x0248: 0x0000000001833383
 
-// x31 = Mem[x0 + 2] = 0x00004DF1 (LHU x30, 2(x0))
-0x118: 0x00205F03
-
-// x28 = Mem[x0 + 4] = 0x4DF103FA (LW x28, 4(x0))
-0x11C: 0x00402E03
-
-// Jump back to call to "Test_Load_Store"; PC + 4 --> x0 (JALR x0, 0(x1))
-0x120: 0x00008067
-0x124: 0x00000000
-0x128: 0x00000000
-0x12C: 0x00000000
+// Jump back to call to "Test_Load_Store"; PC + 8 --> x0 (JALR x0, 0(x1))
+0x0250: 0x0000000000008067
+0x0258: 0x0000000000000000
 
 ---------------------------------------------------------------------------------------------------------
 
 Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 
 // x5 = -1 (ADDI x5, x0, -1)
-0x130: 0xFFF00293
+0x0260: 0x00000000FFF00293
 
 // x6 = 10 (ADDI x6, x0, 10)
-0x134: 0x00A00313
+0x0268: 0x0000000000A00313
 
 // x5 = x5 + 1 (ADDI x5, x5, 1)
-0x138: 0x00128293
+0x0270: 0x00128293
 
 // Branch back 1 instruction if x5 = x0 (BEQ x5, x0 -4)
-0x13C: 0xFE028EE3
+0x0278: 0x00000000FE028EE3
 
 // Branch back 2 instructions if x5 =/= x6 (BNE x5, x6, -8)
-0x140: 0xFE629CE3
+0x0280: 0x00000000FE629CE3
 
 // x6 = x6 + 10 (ADDI x6, x6, 10)
-0x144: 0x00A30313
+0x0288: 0x0000000000A30313
 
 // x5 = x5 + 1 (ADDI x5, x5, 1)
-0x148: 0x00128293
+0x0290: 0x0000000000128293
 
 // Branch back 1 instruction if x5 < x6 (BLT x5, x6, -4)
-0x14C: 0xFE62CEE3
+0x0298: 0x00000000FE62CEE3
 
 // x6 = x6 - 10 (ADDI x6, x6, -10)
-0x150: 0xFF630313
+0x02A0: 0x00000000FF630313
 
 // x5 = x5 - 1 (ADDI x5, x5, -1)
-0x154: 0xFFF28293
+0x02A8: 0x00000000FFF28293
 
 // Branch back 1 instruction if x5 >= x6 (BGE x5, x6, -4)
-0x158: 0xFE62DEE3
+0x02B0: 0x00000000FE62DEE3
 
 // x5 = 5 (ADDI x5, x0, 5)
-0x15C: 0x00500293
+0x02B8: 0x0000000000500293
 
 // x6 = -5 (ADDI x6, x0, -5)
-0x160: 0xFFB00313
+0x02C0: 0x00000000FFB00313
 
 // x5 = x5 - 1 (ADDI x5, x5, -1)
-0x164: 0xFFF28293
+0x02C8: 0x00000000FFF28293
 
 // Branch back 1 instruction if x5 < x6 (Unsigned) (BLTU x5, x6, -4)
-0x168: 0xFE62EEE3
+0x02D0: 0x00000000FE62EEE3
 
 // x5 = -5 (ADDI x5, x0, -5)
-0x16C: 0xFFB00293
+0x02D8: 0x00000000FFB00293
 
 // x6 = 5 (ADDI x6, x0, 5)
-0x170: 0x00500313
+0x02E0: 0x0000000000500313
 
 // x5 = x5 + 1 (ADDI x5, x5, 1)
-0x174: 0x00128293
+0x02E8: 0x0000000000128293
 
 // Branch back 1 instruction if x5 >= x6 (Unsigned) (BGEU x5, x6, -4)
-0x178: 0xFE62FEE3
+0x02F0: 0x00000000FE62FEE3
 
-// Jump back to call to "Test_Branching"; PC + 4 --> x0 (JALR x0, 0(x1))
-0x17C: 0x00008067
+// Jump back to call to "Test_Branching"; PC + 8 --> x0 (JALR x0, 0(x1))
+0x02F8: 0x0000000000008067
 
 ---------------------------------------------------------------------------------------------------------
 
 Main: 
 
-// Jump to "Test_LUI_ADDI" (PC = PC + (-336); PC + 4 --> x1) (JAL x1, -336)
-0x180: 0xEB1FF0EF
+// Jump to "Test_LUI_ADDI" (PC = PC + (-752); PC + 8 --> x1) (JAL x1, -752)
+0x0300:
 
-// Jump to "Test_R_Type" (PC = PC + (-324); PC + 4 --> x1) (JAL x1, -324)
-0x184: 0xEBDFF0EF
+// Jump to "Test_R_Type" (PC = PC + (-728); PC + 8 --> x1) (JAL x1, -728)
+0x0308:
 
-// Jump to "Test_I_Type" (PC = PC + (-232); PC + 4 --> x1) (JAL x1, -232)
-0x188: 0xF19FF0EF
+// Jump to "Test_I_Type" (PC = PC + (-480); PC + 8 --> x1) (JAL x1, -480)
+0x0310:
 
-// Jump to "Test_Load_Store" (PC = PC + (-172); PC + 4 --> x1) (JAL x1, -172)
-0x18C: 0xF55FF0EF
+// Jump to "Test_Load_Store" (PC = PC + (-312); PC + 8 --> x1) (JAL x1, -312)
+0x0318:
 
-// Jump to "Test_Branching" (PC = PC + (-96); PC + 4 --> x1) (JAL x1, -96)
-0x190: 0xFA1FF0EF
+// Jump to "Test_Branching" (PC = PC + (-192); PC + 8 --> x1) (JAL x1, -192)
+0x0320:
 
 // To indicate completion, x1 = -1 = 0xFFFFFFFF
-0x194: 0xFFF00093 // ADDI x1, x0, -1
-0x198: 0x00069117 // AUIPC x2, 105 --> x2 = 0x00000198 + 0x00069000
-0x19C: 0x00000013 // ADDI x0, x0, 0
-0x1A0: 0xFE000EE3 // BEQ x0, x0, -4 (Never ending loop)
+0x0328: 0xFFF00093 // ADDI x1, x0, -1
+0x0330: 0x00069117 // AUIPC x2, 105 --> x2
+0x0338: 0x00000013 // ADDI x0, x0, 0
+0x0340: 0xFE000EE3 // BEQ x0, x0, -4 (Never ending loop)
 ```
 
-# Part III: Implementing RV64I (Pipelined Architecture)
+# Part III: Extending RV64I (RV64M)
+
+[TBD]
+
+# Part IV: Extending RV64M (RV64F)
+
+[TBD]
+
+# Part V: Extending RV64F (RV64D)
+
+[TBD]
+
+# Part VI: Pipelined Microarchitecture
+
+[TBD]
+
+# Part VII: Branch Prediction
+
+[TBD]
+
+# Part VIII: Out-of-Order Execution
+
+[TBD]
+
+# Part IX: ???
 
 [TBD]

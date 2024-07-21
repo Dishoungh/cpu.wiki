@@ -898,106 +898,122 @@ Because there are some added instructions and XLEN now equals 64, there is some 
 
 ```
 //Jump to "Main" (PC = PC + ???; PC + 8 --> x0) (JAL x0, ???)
-0x000: 0x000000001800006F
-0x008: 0x0000000000000000
-0x010: 0x0000000000000000
-0x018: 0x0000000000000000
-0x020: 0x0000000000000000
-0x028: 0x0000000000000000
-0x030: 0x0000000000000000
-0x038: 0x0000000000000000
-0x040: 0x0000000000000000
-0x048: 0x0000000000000000
-0x050: 0x0000000000000000
-0x058: 0x0000000000000000
+0x0000: 0x000000001800006F
+0x0008: 0x0000000000000000
 
-Test_LUI_ADDI: // This function tests the LUI + ADDI instructions to place 32-bit words into a register
-// x5 = 0x599FA000 (LUI x5, 367098)
-0x030: 0x00000000599FA2B7
+Test_LUI_ADDI_ADDIW: // This function tests the LUI + ADDI + ADDIW instructions to place 32-bit words into a register
+// x5 = 0xFFFFFFFF899FA000 (LUI x5, -484870)
+0x0010: 0x00000000899FA2B7
 
-// x5 = 0x599FA2B7 (ADDI x5, x5, 695)
-0x034: 0x000000002B728293
+// x5 = 0xFFFFFFFF899FA2B7 (ADDI x5, x5, 695)
+0x0018: 0x000000002B728293
 
-// Return back to call to "Test_LUI_ADDI"; PC + 4 --> x6 (JALR x6, 0(x1))
-0x038: 0x00008367
-0x03C: 0x00000000
+// x5 = 0x00000000899FA2B6 (ADDIW x5, x5, -1)
+0x0020: 0x00000000FFF2829B
+
+// Return back to call to "Test_LUI_ADDI"; PC + 8 --> x6 (JALR x6, 0(x1))
+0x0028: 0x0000000000008367
 
 ---------------------------------------------------------------------------------------------------------
 
-Test_R_Type: // This function tests: ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, and AND
-// x5 = 0xDEADC000 (LUI x5, 912092)
-0x040: 0xDEADC2B7
+Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU, XOR, SRL, SRLW, SRA, SRAW, OR, and AND
+// x5 = 0xFFFFFFFFDEADC000 (LUI x5, 912092)
+0x0030: 0x00000000DEADC2B7
 
-// x5 = x5 - 273 = 0xDEADBEEF (ADDI x5, x5, -273)
-0x044: 0xEEF28293
+// x5 = x5 - 273 = 0xFFFFFFFFDEADBEEF (ADDI x5, x5, -273)
+0x0038: 0x00000000EEF28293
 
-// x6 = 273 (ADDI x6, x0, 273)
-0x048: 0x11100313
+// x5 = x5 << 28 = 0xFDEADBEEF0000000 (SLLI x5, x5, 28)
+0x0040: 0x0000000001C29293
 
-// x7 = x5 + x6 = 0xDEADC000 (ADD x7, x5, x6)
-0x04C: 0x006283B3
+// x6 = 0x000000000321F000 (LUI x6, 12831)
+0x0048: 0x000000000321F337
 
-// x7 = x7 - x6 = 0xDEADBEEF (SUB x7, x7, x6)
-0x050: 0x406383B3
+// x6 = x6 + 1964 = 0x000000000321F7AC (ADDI x6, x6, 1964)
+0x0050: 0x000000007AC30313
+
+// x7 = x5 + x6 = 0xFDEADBEEF321F7AC (ADD x7, x5, x6)
+0x0058: 0x00000000006283B3
+
+// x7 = x7 - x6 = 0xFDEADBEEF0000000 (SUB x7, x7, x6)
+0x0060: 0x00000000406283B3
+
+// x7 = x5 + x6 (32 bit) = 0xFFFFFFFFF321F7AC (ADDW x7, x5, x6)
+0x0068: 0x00000000006283BB
+
+// x7 = x5 - x6 (32 bit) = 0xFFFFFFFFECDE0854 (SUBW x7, x5, x6)
+0x0070: 0x00000000406283BB
+
+// x5 = 0x000000004AC11000 (LUI x5, 306193)
+0x0078: 0x000000004AC112B7
+
+// x6 = 12 (ADDI x6, x0, 12)
+0x0080: 0x0000000000C00313
+
+// x7 = x5 << x6 = 0x000000004AC11000 << 63 = 0x000004AC11000000 (SLL x7, x5, x6)
+0x0088: 0x00000000006293B3
+
+// x7 = x5 << x6 (32 bit) = 0x0000000011000000 (SLLW x7, x5, x6)
+0x0090: 0x00000000006293BB
+
+// x5 = -10 (ADDIW x5, x0, -10)
+0x0098: 0x00000000FF60029B
+
+// x6 = 10 (ADDIW x6, x0, 10)
+0x00A0: 0x0000000000A0031B
+
+// x7 = x5 < x6 = 1 (SLT x7, x5, x6)
+0x00A8: 0x000000000062A3B3
+
+// x7 = x5 < x6 = 0 (SLTU x7, x5, x6)
+0x00B0: 0x000000000062B3B3
+
+// x7 = x5 ^ x6 = 0xFFFFFFFFFFFFFFF6 ^ 0x000000000000000A = 0xFFFFFFFFFFFFFFFC (XOR x7, x5, x6)
+0x00B8: 0x000000000062C3B3
+
+// x7 = x5 | x6 = 0xFFFFFFFFFFFFFFFE (OR x7, x5, x6)
+0x00C0: 0x000000000062E3B3
+
+// x7 = x5 & x6 = 0x0000000000000002 (AND x7, x5, x6)
+0x00C8: 0x000000000062F3B3
 
 // x5 = 1 (ADDI x5, x0, 1)
-0x054: 0x00100293
+0x00D0: 0x0000000000100293
 
-// x6 = 25 (ADDI x6, x0, 25)
-0x058: 0x01900313
+// x6 = 32 (ADDI x6, x0, 32)
+0x00D8: 0x0000000002000313
 
-// x7 = x5 << x6 = 0x02000000 (SLL x7, x5, x6)
-0x05C: 0x006293B3
+// x5 = x5 << x6 = 0x0000000100000000 (SLL x5, x5, x6)
+0x00E0: 0x00000000006292B3
 
-// x5 = 0xDEADC000 (LUI x5, 912092)
-0x060: 0xDEADC2B7
+// x5 = x5 + 1 = 0x0000000100000001 (ADDI x5, x5, 1)
+0x00E8: 0x0000000000128293
 
-// x5 = x5 - 273 = 0xDEADBEEF (ADDI x5, x5, -273)
-0x064: 0xEEF28293
+// x6 = 31 (ADDI x6, x0, 31)
+0x00F0: 0x0000000001F00313
 
-// x6 = 100 (ADDI x6, x0, 100)
-0x068: 0x06400313
+// x5 = x5 << x6 = 0x8000000080000000 (SLL x5, x5, x6)
+0x00F8: 0x00000000006292B3
 
-// x7 = x5 < x6 (Signed) = 1 (SLT x7, x5, x6)
-0x06C: 0x0062A3B3
+// x7 = x5 >> x6 = 0x0000000100000001 (SRL x7, x5, x6)
+0x0100: 0x000000000062D3B3
 
-// x7 = x5 < x6 (Unsigned) = 0 (SLTU x7, x5, x6)
-0x070: 0x0062B3B3
+// x7 = x5 >> x6 = 0x0000000000000001 (SRLW x7, x5, x6)
+0x0108: 0x000000000062D3BB
 
-// x6 = -1 (ADDI x6, x0, -1)
-0x074: 0xFFF00313
+// x7 = x5 >> x6 = 0xFFFFFFF100000001 (SRA x7, x5, x6)
+0x0110: 0x000000004062D3B3
 
-// x7 = x5 ^ x6 = 0xDEADBEEF ^ 0xFFFFFFFF = 0x21524110 (XOR x7, x5, x6)
-0x078: 0x0062C3B3
-
-// x5 = x5 & x7 = 0xDEADBEEF & 0x21524110 = 0 (AND x5, x5, x7)
-0x07C: 0x0072F2B3
-
-// x6 = 0x3CC (ADDI x6, x0, 972)
-0x080: 0x3CC00313
-
-// x5 = x7 | x6 = 0x21524110 | 0x000003CC = 0x215243DC (OR x5, x7, x6)
-0x084: 0x0063E2B3
-
-// x5 = 0x80000000 (LUI x5, 524288)
-0x088: 0x800002B7
-
-// x6 = 17 (ADDI x6, x0, 17)
-0x08C: 0x01100313
-
-// x7 = x5 >> x6 = 0x80000000 >> 17 = 0x00004000 (SRL x7, x5, x6)
-0x090: 0x0062D3B3
-
-// x7 = x5 >> x6 = 0x80000000 >> 17 = 0xFFFFC000 (SRA x7, x5, x6)
-0x094: 0x4062D3B3
+// x7 = x5 >> x6 = 0xFFFFFFFFFFFFFFF1 (SRAW x7, x5, x6)
+0x0118: 0x000000004062D3BB
 
 // Jump back to call to "Test_R_Type"; PC + 4 --> x19 (JALR x19, 0(x1))
-0x098: 0x000089E7
-0x09C: 0x00000000
+0x0120: 0x00000000000089E7
+0x0128: 0x0000000000000000
 
 ---------------------------------------------------------------------------------------------------------
 
-Test_I_Type: // This function tests: ADDI, SLLI, SLTI, SLTIU, XORI, SRLI, SRAI, ORI, and ANDI
+Test_I_Type: // This function tests: ADDI, SLLI, SLLIW, SLTI, SLTIU, XORI, SRLI, SRLIW, SRAI, SRAIW, ORI, and ANDI
 
 // x28 = 50 (ADDI x28, x0, 50)
 0x0A0: 0x03200E13
@@ -1047,7 +1063,7 @@ Test_I_Type: // This function tests: ADDI, SLLI, SLTI, SLTIU, XORI, SRLI, SRAI, 
 
 ---------------------------------------------------------------------------------------------------------
 
-Test_Load_Store: // This function tests: SB, SH, SW, LB, LBU, LH, LHU, and LW
+Test_Load_Store: // This function tests: SB, SH, SW, SD, LB, LBU, LH, LHU, LW, LWU, and LD
 
 // x5 = 77 (ADDI x5, x0, 77)
 0x0E0: 0x04D00293

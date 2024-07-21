@@ -1198,25 +1198,25 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 Main: 
 
 // Jump to "Test_LUI_ADDI" (PC = PC + (-752); PC + 8 --> x1) (JAL x1, -752)
-0x0300:
+0x0300: 0x00000000D11FF0EF
 
 // Jump to "Test_R_Type" (PC = PC + (-728); PC + 8 --> x1) (JAL x1, -728)
-0x0308:
+0x0308: 0x00000000D29FF0EF
 
 // Jump to "Test_I_Type" (PC = PC + (-480); PC + 8 --> x1) (JAL x1, -480)
-0x0310:
+0x0310: 0x00000000E21FF0EF
 
 // Jump to "Test_Load_Store" (PC = PC + (-312); PC + 8 --> x1) (JAL x1, -312)
-0x0318:
+0x0318: 0x00000000EC9FF0EF
 
 // Jump to "Test_Branching" (PC = PC + (-192); PC + 8 --> x1) (JAL x1, -192)
-0x0320:
+0x0320: 0x00000000F41FF0EF
 
 // To indicate completion, x1 = -1 = 0xFFFFFFFF
-0x0328: 0xFFF00093 // ADDI x1, x0, -1
-0x0330: 0x00069117 // AUIPC x2, 105 --> x2
-0x0338: 0x00000013 // ADDI x0, x0, 0
-0x0340: 0xFE000EE3 // BEQ x0, x0, -4 (Never ending loop)
+0x0328: 0x00000000FFF00093 // ADDI x1, x0, -1
+0x0330: 0x0000000000069117 // AUIPC x2, 105 --> x2
+0x0338: 0x0000000000000013 // ADDI x0, x0, 0
+0x0340: 0x00000000FE000EE3 // BEQ x0, x0, -4 (Never ending loop)
 ```
 
 # Part III: Extending RV64I (RV64M)

@@ -902,14 +902,14 @@ Because there are some added instructions and XLEN now equals 64, there is some 
 0x0008: 0x0000000000000000
 
 Test_LUI_ADDI_ADDIW: // This function tests the LUI + ADDI + ADDIW instructions to place 32-bit words into a register
-// x5 = 0xFFFFFFFF899FA000 (LUI x5, -484870)
-0x0010: 0x00000000899FA2B7
+// x5 = 0xFFFFFFFF80000000 (LUI x5, -524288)
+0x0010: 0x00000000800002B7
 
-// x5 = 0xFFFFFFFF899FA2B7 (ADDI x5, x5, 695)
-0x0018: 0x000000002B728293
+// x5 = 0xFFFFFFFF7FFFFFFF (ADDI x5, x5, -1)
+0x0018: 0x00000000FFF28293
 
-// x5 = 0xFFFFFFFF899FA2B6 (ADDIW x5, x5, -1)
-0x0020: 0x00000000FFF2829B
+// x5 = 0x000000007FFFFFFF (ADDIW x5, x5, 0)
+0x0020: 0x000000000002829B
 
 // Return back to call to "Test_LUI_ADDI"; PC + 8 --> x6 (JALR x6, 0(x1))
 0x0028: 0x0000000000008367
@@ -935,7 +935,7 @@ Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU,
 // x7 = x5 + x6 = 0xFDEADBEEF321F7AC (ADD x7, x5, x6)
 0x0058: 0x00000000006283B3
 
-// x7 = x7 - x6 = 0xFDEADBEEF0000000 (SUB x7, x7, x6)
+// x7 = x7 - x6 = 0xFDEADBEEF0000000 (SUB x7, x7, x6) (FIX THIS!!!)
 0x0060: 0x00000000406283B3
 
 // x7 = x5 + x6 (32 bit) = 0xFFFFFFFFF321F7AC (ADDW x7, x5, x6)

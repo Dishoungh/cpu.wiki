@@ -908,7 +908,7 @@ Test_LUI_ADDI_ADDIW: // This function tests the LUI + ADDI + ADDIW instructions 
 // x5 = 0xFFFFFFFF899FA2B7 (ADDI x5, x5, 695)
 0x0018: 0x000000002B728293
 
-// x5 = 0x00000000899FA2B6 (ADDIW x5, x5, -1)
+// x5 = 0xFFFFFFFF899FA2B6 (ADDIW x5, x5, -1)
 0x0020: 0x00000000FFF2829B
 
 // Return back to call to "Test_LUI_ADDI"; PC + 8 --> x6 (JALR x6, 0(x1))

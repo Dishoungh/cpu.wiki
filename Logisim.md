@@ -889,7 +889,7 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
 
 For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag into the ALU so that when it makes calculations, it will ignore the upper 32 bits from the operands and the result.
 
-![ALU_Adjustments](https://github.com/user-attachments/assets/dfecf9ee-f10a-4e03-ae00-71166a122b72)
+![ALU_Adjustments](https://github.com/user-attachments/assets/60b1999a-3fee-4c36-af74-dfcf21fde2f7)
 ![Datapath_Adjustments](https://github.com/user-attachments/assets/7727a99f-27c2-4d68-a1e2-2ae489afb610)
 
 ### Adjusting the Program Code
@@ -935,8 +935,8 @@ Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU,
 // x7 = x5 + x6 = 0xFDEADBEEF321F7AC (ADD x7, x5, x6)
 0x0058: 0x00000000006283B3
 
-// x7 = x7 - x6 = 0xFDEADBEEF0000000 (SUB x7, x7, x6) (FIX THIS!!!)
-0x0060: 0x00000000406283B3
+// x7 = x7 - x6 = 0xFDEADBEEF0000000 (SUB x7, x7, x6)
+0x0060: 0x00000000406383B3
 
 // x7 = x5 + x6 (32 bit) = 0xFFFFFFFFF321F7AC (ADDW x7, x5, x6)
 0x0068: 0x00000000006283BB
@@ -950,7 +950,7 @@ Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU,
 // x6 = 12 (ADDI x6, x0, 12)
 0x0080: 0x0000000000C00313
 
-// x7 = x5 << x6 = 0x000000004AC11000 << 63 = 0x000004AC11000000 (SLL x7, x5, x6)
+// x7 = x5 << x6 = 0x000000004AC11000 << 12 = 0x000004AC11000000 (SLL x7, x5, x6)
 0x0088: 0x00000000006293B3
 
 // x7 = x5 << x6 (32 bit) = 0x0000000011000000 (SLLW x7, x5, x6)
@@ -1001,10 +1001,10 @@ Test_R_Type: // This function tests: ADD, ADDW, SUB, SUBW, SLL, SLLW, SLT, SLTU,
 // x7 = x5 >> x6 = 0x0000000000000001 (SRLW x7, x5, x6)
 0x0108: 0x000000000062D3BB
 
-// x7 = x5 >> x6 = 0xFFFFFFF100000001 (SRA x7, x5, x6)
+// x7 = x5 >> x6 = 0xFFFFFFFF00000001 (SRA x7, x5, x6)
 0x0110: 0x000000004062D3B3
 
-// x7 = x5 >> x6 = 0xFFFFFFFFFFFFFFF1 (SRAW x7, x5, x6)
+// x7 = x5 >> x6 = 0xFFFFFFFFFFFFFFFF (SRAW x7, x5, x6)
 0x0118: 0x000000004062D3BB
 
 // Jump back to call to "Test_R_Type"; PC + 8 --> x19 (JALR x19, 0(x1))

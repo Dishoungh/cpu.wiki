@@ -1223,47 +1223,34 @@ Main:
 
 [TBD]
 
-# Part IV: Extending RV64M (RV64F)
+# Part IV: Extending RV64M (RV64A)
 
 [TBD]
 
-# Part V: Extending RV64F (RV64D)
+# Part V: Extending RV64A (RV64F)
 
 [TBD]
 
-# Part VI: Pipelined Microarchitecture
+# Part VI: Extending RV64F (RV64D)
 
 [TBD]
 
-# Part VII: Branch Prediction
+# Part VII: Pipelined Microarchitecture
 
 [TBD]
 
-# Part VIII: Out-of-Order Execution
+# Part VIII: Branch Prediction
 
 [TBD]
 
-# Part IX: Memory Fencing
+# Part IX: Out-of-Order Execution
 
 [TBD]
 
-# Part X: Zicsr Extension
+# Part X: Memory Fencing
 
 [TBD]
 
-# Part XI: Zicntr/Zihpm Extensions
+# Part XI: Finishing Touches
 
 [TBD]
-
-# Part XII: Zicond Extension
-
-[TBD]
-
-# Part XIII: RV64A Extension
-
-[TBD]
-
-# Part XIV: Finishing Touches
-
-[TBD]
-

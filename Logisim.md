@@ -1212,11 +1212,11 @@ Main:
 // Jump to "Test_Branching" (PC = PC + (-192); PC + 8 --> x1) (JAL x1, -192)
 0x0320: 0x00000000F41FF0EF
 
-// To indicate completion, x1 = -1 = 0xFFFFFFFF
+// To indicate completion, x1 = -1 = 0xFFFFFFFFFFFFFFFF
 0x0328: 0x00000000FFF00093 // ADDI x1, x0, -1
 0x0330: 0x0000000000069117 // AUIPC x2, 105 --> x2
 0x0338: 0x0000000000000013 // ADDI x0, x0, 0
-0x0340: 0x00000000FE000EE3 // BEQ x0, x0, -4 (Never ending loop)
+0x0340: 0x00000000FE000CE3 // BEQ x0, x0, -8 (Never ending loop)
 ```
 
 # Part III: Extending RV64I (RV64M)

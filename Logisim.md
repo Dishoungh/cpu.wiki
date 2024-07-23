@@ -1030,7 +1030,7 @@ Test_I_Type: // This function tests: ADDI, ADDIW, SLLI, SLLIW, SLTI, SLTIU, XORI
 // x28 = x28 << 32 = 0x0000000200000000 (SLLI x28, x28, 32)
 0x0150: 0x00000000020E1E13
 
-// x28 = x28 + 1 = 0x0000000100000001 (ADDI x28, x28, 1)
+// x28 = x28 + 1 = 0x0000000200000001 (ADDI x28, x28, 1)
 0x0158: 0x00000000001E0E13
 
 // x28 = x28 << 1 (32 bit) = 0x0000000000000002 (SLLIW x28, x28, 1)
@@ -1142,11 +1142,11 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 // x5 = x5 + 1 (ADDI x5, x5, 1)
 0x0270: 0x0000000000128293
 
-// Branch back 1 instruction if x5 = x0 (BEQ x5, x0 -4)
-0x0278: 0x00000000FE028EE3
+// Branch back 1 instruction if x5 = x0 (BEQ x5, x0 -8)
+0x0278: 0x00000000FE028CE3
 
-// Branch back 2 instructions if x5 =/= x6 (BNE x5, x6, -8)
-0x0280: 0x00000000FE629CE3
+// Branch back 2 instructions if x5 =/= x6 (BNE x5, x6, -16)
+0x0280: 0x00000000FE6298E3
 
 // x6 = x6 + 10 (ADDI x6, x6, 10)
 0x0288: 0x0000000000A30313
@@ -1154,8 +1154,8 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 // x5 = x5 + 1 (ADDI x5, x5, 1)
 0x0290: 0x0000000000128293
 
-// Branch back 1 instruction if x5 < x6 (BLT x5, x6, -4)
-0x0298: 0x00000000FE62CEE3
+// Branch back 1 instruction if x5 < x6 (BLT x5, x6, -8)
+0x0298: 0x00000000FE62CCE3
 
 // x6 = x6 - 10 (ADDI x6, x6, -10)
 0x02A0: 0x00000000FF630313
@@ -1163,8 +1163,8 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 // x5 = x5 - 1 (ADDI x5, x5, -1)
 0x02A8: 0x00000000FFF28293
 
-// Branch back 1 instruction if x5 >= x6 (BGE x5, x6, -4)
-0x02B0: 0x00000000FE62DEE3
+// Branch back 1 instruction if x5 >= x6 (BGE x5, x6, -8)
+0x02B0: 0x00000000FE62DCE3
 
 // x5 = 5 (ADDI x5, x0, 5)
 0x02B8: 0x0000000000500293
@@ -1175,8 +1175,8 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 // x5 = x5 - 1 (ADDI x5, x5, -1)
 0x02C8: 0x00000000FFF28293
 
-// Branch back 1 instruction if x5 < x6 (Unsigned) (BLTU x5, x6, -4)
-0x02D0: 0x00000000FE62EEE3
+// Branch back 1 instruction if x5 < x6 (Unsigned) (BLTU x5, x6, -8)
+0x02D0: 0x00000000FE62ECE3
 
 // x5 = -5 (ADDI x5, x0, -5)
 0x02D8: 0x00000000FFB00293
@@ -1187,8 +1187,8 @@ Test_Branching: // This function tests: BEQ, BNE, BLT, BGE, BLTU, BGEU
 // x5 = x5 + 1 (ADDI x5, x5, 1)
 0x02E8: 0x0000000000128293
 
-// Branch back 1 instruction if x5 >= x6 (Unsigned) (BGEU x5, x6, -4)
-0x02F0: 0x00000000FE62FEE3
+// Branch back 1 instruction if x5 >= x6 (Unsigned) (BGEU x5, x6, -8)
+0x02F0: 0x00000000FE62FCE3
 
 // Jump back to call to "Test_Branching"; PC + 8 --> x0 (JALR x0, 0(x1))
 0x02F8: 0x0000000000008067

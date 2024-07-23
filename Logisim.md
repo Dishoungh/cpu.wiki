@@ -1243,6 +1243,27 @@ Main:
 
 [TBD]
 
-# Part IX: ???
+# Part IX: Memory Fencing
 
 [TBD]
+
+# Part X: Zicsr Extension
+
+[TBD]
+
+# Part XI: Zicntr/Zihpm Extensions
+
+[TBD]
+
+# Part XII: Zicond Extension
+
+[TBD]
+
+# Part XIII: RV64A Extension
+
+[TBD]
+
+# Part XIV: Finishing Touches
+
+[TBD]
+

@@ -1221,7 +1221,7 @@ Main:
 
 # Part III: Extending RV64I (RV64M)
 
-[TBD]
+Now that the RV64I ISA is implemented, the next step is to implement RV64M.
 
 # Part IV: Extending RV64M (RV64A)
 

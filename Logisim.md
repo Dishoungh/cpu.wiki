@@ -594,7 +594,10 @@ For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag int
 ![ALU_Adjustments](https://github.com/user-attachments/assets/60b1999a-3fee-4c36-af74-dfcf21fde2f7)
 ![Datapath_Adjustments](https://github.com/user-attachments/assets/7727a99f-27c2-4d68-a1e2-2ae489afb610)
 
-# Part III: Using [RISC V Tests](https://github.com/riscv-software-src/riscv-tests)
+# Part III: Verifying RV64I
+
+This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a short for Part III of the project.
+
 
 
 

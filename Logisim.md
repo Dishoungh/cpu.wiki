@@ -600,6 +600,20 @@ This credit goes to [saahm](https://github.com/saahm) for teaching me about [ris
 
 To do this, I need to install the [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain). There are installation instructions included in the repo README. This comes with a version of GCC and other compilers for the RISC-V architecture. Along with that, I can use the toolchain to compile a series of sample programs in the riscv-tests repository.
 
+After getting the toolchain and compiling the test programs in the riscv-test repo, I used `objcopy` to dump the .elf into a .dump file.
+
+`riscv64-unknown-elf-objcopy -O binary ./(ELF) ./(FILE).dump`
+
+Then, I hexdumped the little-endian instruction data into a .hex file.
+
+`hexdump -v -e '4/1 "%02x" "\n"' ./(FILE).dump ./(FILE).hex`
+
+In Logisim, I had to make some slight adjustments. First, apparently, the RV64I doesn't have 64-bit instructions. At first, I thought the RV64I instruction set just zero-extended the instruction data. This is an easy fix. Just simply select the "Quad" option in the program ROM and change the PC + 8 back to PC + 4 and it should work again like RV32I.
+
+![Fixing_Program_Memory](https://github.com/user-attachments/assets/738276f3-4e8b-4bdf-89f5-99ff7a8c2ce2)
+
+Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor.
+
 # Part IV: Extending RV64I (RV64M)
 
 [TBD]

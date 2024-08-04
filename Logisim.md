@@ -596,10 +596,9 @@ For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag int
 
 # Part III: Verifying RV64I
 
-This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a short for Part III of the project.
+This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try for Part III of the project.
 
-
-
+To do this, I need to install the [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain). There are installation instructions included in the repo README. This comes with a version of GCC and other compilers for the RISC-V architecture. Along with that, I can use the toolchain to compile a series of sample programs in the riscv-tests repository.
 
 # Part IV: Extending RV64I (RV64M)
 

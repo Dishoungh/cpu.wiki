@@ -612,7 +612,7 @@ In Logisim, I had to make some slight adjustments. First, apparently, the RV64I 
 
 ![Fixing_Program_Memory](https://github.com/user-attachments/assets/738276f3-4e8b-4bdf-89f5-99ff7a8c2ce2)
 
-Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor.
+Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
 
 # Part IV: Extending RV64I (RV64M)
 

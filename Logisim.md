@@ -587,14 +587,6 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
 | OR              	| 0             	| 110        	| 0110011    	| 0x333           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 110        	| 0x400016                     	|
 | AND             	| 0             	| 111        	| 0110011    	| 0x3B3           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 111        	| 0x400017                     	|
 
-
-### ALU Adjustments
-
-For simplicity, I'm changing my data paths slightly. I'll throw the WordFlag into the ALU so that when it makes calculations, it will ignore the upper 32 bits from the operands and the result.
-
-![ALU_Adjustments](https://github.com/user-attachments/assets/60b1999a-3fee-4c36-af74-dfcf21fde2f7)
-![Datapath_Adjustments](https://github.com/user-attachments/assets/7727a99f-27c2-4d68-a1e2-2ae489afb610)
-
 # Part III: Verifying RV64I
 
 This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try for Part III of the project.

@@ -604,7 +604,7 @@ Then, I hexdumped the little-endian instruction data into a .hex file.
 In Logisim, I had to make some slight adjustments. First, apparently, the RV64I doesn't have 64-bit instructions. At first, I thought the RV64I instruction set just zero-extended the instruction data. This is an easy fix. Just simply select the "Quad" option in the program ROM and change the PC + 8 back to PC + 4 and it should work again like RV32I.
 
 ![Fixing_Program_Memory](https://github.com/user-attachments/assets/738276f3-4e8b-4bdf-89f5-99ff7a8c2ce2)
-![Changed_Branch_Structure](https://github.com/user-attachments/assets/5cd3ae78-8acd-47d4-b9fb-b19756d40808)
+![Changed_Branch_Structure](https://github.com/user-attachments/assets/ff00e4f4-06ac-41c5-bcea-7ca9afccd698)
 
 Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
 

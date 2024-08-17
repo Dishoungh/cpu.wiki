@@ -2,7 +2,7 @@
 
 This wiki page details, step-by-step, how I was able to design my RISC-V CPU in Logisim. Logisim is a digital circuit simulator tool, originally created by Dr. Carl Burch. However, the original Logisim has been discontinued. Since then, a different group of developers has been working on fork of Logisim called [Logisim Evolution](https://github.com/logisim-evolution/logisim-evolution). I'll use this to simulate my design. I personally like Logisim since it helps me visualize how my design works before I transition into implementing my CPU in HDL.
 
-# Part I: Implementing RV32I (Single Cycle Architecture)
+# Part I: RV32I
 
 First, I will implement a single-cycle RISC-V processor. It is the simplest architecture to implement and I will use this as a stepping stone to implement more complex, realistic designs.<br>
 
@@ -393,7 +393,7 @@ After that, I have to create 3 more MUX.
 
 We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am aware that my architecture leaves much to be desired and there is much room for improvement. The first step beyond this design is to extend the architecture to support 64 bits since Logisim is capable of handling 64 bit data for the memory elements.
 
-# Part II: Extending RV32I (RV64I)
+# Part II: RV64I
 
 Just for fun, I want to extend my 32-bit CPU into a 64-bit one and design it to accommodate the RV64I ISA. According to the released spec, RV64I widens XLEN (register data length) to 64 bits. The instructions are still all 32 bits, which makes things easy for me to port over my design. There are, however, some extra instructions and changes I need to make:
 
@@ -587,7 +587,7 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
 | OR              	| 0             	| 110        	| 0110011    	| 0x333           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 110        	| 0x400016                     	|
 | AND             	| 0             	| 111        	| 0110011    	| 0x3B3           	| 1         	| 0            	| 0        	| 0       	| 0         	| 0       	| 0        	| 0        	| 0       	| 0       	| 0       	| 0       	| 00          	| 0           	| 0            	| 0             	| 0         	| 1            	| 0          	| 111        	| 0x400017                     	|
 
-# Part III: Verifying RV64I
+## Verifying RV64I
 
 This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try for Part III of the project.
 
@@ -608,35 +608,37 @@ In Logisim, I had to make some slight adjustments. First, apparently, the RV64I 
 
 Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
 
-# Part IV: Extending RV64I (RV64M)
+# Part III: RV64M
 
 [TBD]
 
-# Part V: Extending RV64M (RV64A)
+# Part IV: RV64A
 
 [TBD]
 
-# Part VI: Extending RV64A (RV64F)
+# Part V: RV64F
 
 [TBD]
 
-# Part VII: Extending RV64F (RV64D)
+# Part VI: RV64D
 
 [TBD]
 
-# Part VIII: Pipelined Microarchitecture
+# Part VII: Zicsr
 
 [TBD]
 
-# Part IX: Branch Prediction
+# Part VIII: Zifencei
+
+# Part IX: Pipelined Microarchitecture
 
 [TBD]
 
-# Part X: Out-of-Order Execution
+# Part X: Branch Prediction
 
 [TBD]
 
-# Part XI: Memory Fencing
+# Part XI: Out-of-Order Execution
 
 [TBD]
 

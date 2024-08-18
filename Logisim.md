@@ -628,26 +628,22 @@ Now, all I have to do is enter the hex contents in Logisim using the ROM hex edi
 
 [TBD]
 
-# Part VIII: RV64IMAFDC+Zicsr
+# Part VIII: RV64IMAFDC+Zicsr (RV64G)
 
 [TBD]
 
-# Part IX: RV64GC
+# Part IX: Pipelined Microarchitecture
 
 [TBD]
 
-# Part X: Pipelined Microarchitecture
+# Part X: Branch Prediction
 
 [TBD]
 
-# Part XI: Branch Prediction
+# Part XI: Out-of-Order Execution
 
 [TBD]
 
-# Part XII: Out-of-Order Execution
-
-[TBD]
-
-# Part XIII: Finishing Touches
+# Part XII: Finishing Touches
 
 [TBD]

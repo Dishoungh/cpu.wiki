@@ -624,11 +624,11 @@ Now, all I have to do is enter the hex contents in Logisim using the ROM hex edi
 
 [TBD]
 
-# Part VII: RV64IMFDC+Zicsr
+# Part VII: RV64IMAFD+Zicsr
 
 [TBD]
 
-# Part VIII: RV64IMAFDC+Zicsr (RV64G)
+# Part VIII: RV64IMAFD+Zicsr+Zifencei (RV64G)
 
 [TBD]
 
@@ -644,6 +644,6 @@ Now, all I have to do is enter the hex contents in Logisim using the ROM hex edi
 
 [TBD]
 
-# Part XII: Finishing Touches
+# Part XII: Privileged Spec
 
 [TBD]

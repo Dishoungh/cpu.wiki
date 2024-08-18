@@ -589,7 +589,7 @@ To upgrade the control unit, I want to completely overhaul the control unit. Cre
 
 ## Verifying RV64I
 
-This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try for Part III of the project.
+This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try.
 
 To do this, I need to install the [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain). There are installation instructions included in the repo README. This comes with a version of GCC and other compilers for the RISC-V architecture. Along with that, I can use the toolchain to compile a series of sample programs in the riscv-tests repository.
 
@@ -608,31 +608,31 @@ In Logisim, I had to make some slight adjustments. First, apparently, the RV64I 
 
 Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
 
-# Part III: RV64M
+# Part III: RV64IM
 
 [TBD]
 
-# Part IV: RV64F
+# Part IV: RV64IMF
 
 [TBD]
 
-# Part V: RV64D
+# Part V: RV64IMFD
 
 [TBD]
 
-# Part VI: Zicsr
+# Part VI: RV64IMFD+Zicsr
 
 [TBD]
 
-# Part VII: RV64C
+# Part VII: RV64IMFDC+Zicsr
 
 [TBD]
 
-# Part VIII: RV64A
+# Part VIII: RV64IMAFDC+Zicsr
 
 [TBD]
 
-# Part IX: Zifencei
+# Part IX: RV64GC
 
 [TBD]
 

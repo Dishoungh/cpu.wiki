@@ -4,6 +4,10 @@ Welcome to the home page of my CPU wiki. This wiki will serve as documentation a
 
 The goal of this project is to initially create a basic RISC-V CPU. Over time, more advanced features and extensions to the base ISA will be implemented.
 
+# Hardware and Tools Used
+
+I'm designing my CPU on an [Arty Z7-20 board](https://digilent.com/reference/programmable-logic/arty-z7/start) using Vivado 2024.1.
+
 # Part I: RV32I
 
 First, I will implement a single-cycle RISC-V processor. It is the simplest architecture to implement and I will use this as a stepping stone to implement more complex, realistic designs.<br>

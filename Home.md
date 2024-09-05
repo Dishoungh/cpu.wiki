@@ -25,7 +25,7 @@ The memory units I will add are:
 
 <ins>Data Memory</ins>
 
-To build, the data memory, I will need to address to multiple RAM blocks that are byte-addressable. Each RAM block must be able to store or load up to 4 bytes. I must be able to select between storing or loading data. Whether I'm storing or loading data, I need to flag to this RAM block to treat the data as a 8-bit byte, 16-bit halfword, or 32-bit full word.<br>
+For the data memory, I will create a custom block to support byte enables (for byte-addressable memory).<br>
 
 For the RAM block, there are 9 inputs and 1 output.
 

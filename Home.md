@@ -5,8 +5,7 @@ Welcome to the home page of my CPU wiki. This wiki will serve as documentation a
 The goal of this project is to initially create a basic RISC-V CPU. Over time, more advanced features and extensions to the base ISA will be implemented.
 
 # Subpages
-1. [Logisim](https://github.com/Dishoungh/cpu/wiki/Logisim)
-2. [HDL](https://github.com/Dishoungh/cpu/wiki/HDL)
+1. [HDL](https://github.com/Dishoungh/cpu/wiki/HDL)
 
 
 # Helpful Resources

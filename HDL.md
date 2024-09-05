@@ -1,1 +1,0 @@
-This page is `TBD`. If you want to read about my CPU design, read the [Logisim](https://github.com/Dishoungh/cpu/wiki/Logisim) page. At some point, I will convert my work into an HDL. When that happens, I'll add detail to this page. But, for now, follow my Logisim page.

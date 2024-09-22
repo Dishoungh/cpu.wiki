@@ -54,9 +54,21 @@ Outputs
 According to the RISC-V spec, there are 32 general-purpose registers including a program counter register. The zero register (x0) is always zero so I connected the write enable and the d ports to zero. The Register File sub-block has 8 inputs and 3 outputs.<br>
 
 Inputs
-- 
+- clk: System Clock
+- arst: System Reset
+- wData: Data to write registers with
+- PC_In: Program Counter value input
+- we: Write Enable
+- rd: Destination Register
+- rAddr1: Source Register 1
+- rAddr2: Source Register 2
 
-![Register_File](https://github.com/user-attachments/assets/ea931b3d-1153-42d7-8280-fce8bdaca4b7)
+Outputs
+- PC_Out: Program Counter value output
+- rs1: Source Register 1 value
+- rs2: Source Register 2 value
+
+![image](https://github.com/user-attachments/assets/bbc3d9a2-3a09-4ea5-a6c5-f2d0f5956db9)
 
 ## ALU
 
@@ -75,58 +87,19 @@ I will use the `funct3` bit fields of the instruction to give to the ALU as the 
 
 ### ADD
 
-For the first submodule of the ALU, I will create a 32-bit adder. I could just use Logisim's built-in adder module, but I want to manually implement a more advanced version of an adder circuit such as a [Carry Lookahead adder](https://www.geeksforgeeks.org/carry-look-ahead-adder/#) just for fun.
-
-<ins>Half Adder</ins>
-
-My half adder is a standard half adder unit with S = A XOR B and C = A AND B.
-
-![Half_Adder](https://github.com/user-attachments/assets/cbc6d437-a7e9-493d-bbe5-8abd63c5ee47)
-
-<ins>Full Adder</ins>
-
-For a classic full adder, it combines 2 half adders along with an OR gate for the carry out.
-
-![Full_Adder](https://github.com/user-attachments/assets/96fc243c-4d45-4aea-b38f-303b67594bc5)
-
-<ins>4-Bit Carry Generator</ins>
-
-For our CLA, I will preemptively generate 4 carry bits with one singular carry in. I could try to generate all 32 carry bits, but that is not reasonable. 4 carry bits is large enough at that. One of the biggest pitfalls of the CLA is while it is fast, it gets complex and way too time-consuming to create for a large number of bits. The only reason I even managed to create a CLA4 block was at least Logisim allowed me to copy and paste the same sub-circuit.<br>
-
-For me to create a 32 bit adder with this sub-block, I will need to cascade the CLA4 block 8 times. Yes, that means carry bits will still ripple through these CLA blocks, but having 8 carry bits ripple is a lot better than 32 for a classical Ripple Carry Adder. In a logic simulator that doesn't take propagation delay into account, it doesn't matter, but I still wanted to implement this for my own learning purposes.<br>
-
-Propagate: `Pi = Ai ⊕ Bi`<br>
-Generate: `Gi = Ai ∧ Bi`<br>
-
-Carry: C(i+1) = Gi ∨ (Pi ∧ Ci) = (Ai ∧ Bi) ∨ ((Ai ⊕ Bi) ∧ Ci)
-
-- C0 = Cin<br>
-- C1 = G0 ∨ (P0 ∧ C0) = `(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`<br>
-- C2 = G1 ∨ (P1 ∧ C1) = (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`))<br>
-- C3 = G2 ∨ (P2 ∧ C2) = (A2 ∧ B2) ∨ ((A2 ⊕ B2) ∧ (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`)))<br>
-- C4 = G3 ∨ (P3 ∧ C3) = (A3 ∧ B3) ∨ ((A3 ⊕ B3) ∧ ((A2 ∧ B2) ∨ ((A2 ⊕ B2) ∧ (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`)))))<br>
-
-**As you can see, as the bits increase, the complexity increases dramatically, which is probably why when you Google "32-bit Carry Lookahead adder", the most you'll find is design with cascaded carry lookadhead sub blocks.**
-
-![CLA4](https://github.com/user-attachments/assets/8a518fae-b6e5-46ac-b4fb-2c6a99be1b1e)
-
-<ins>32-Bit Carry Lookahead Adder</ins>
-
-Now, all I have to do is cascade 8 CLA4 blocks for a 32-bit adder module.
-
-![Adder](https://github.com/user-attachments/assets/95e4242f-06e8-489c-83db-3429e80fd39e)
+Because I'm stubborn, I want to structurally design the CPU. For the adder, I want to implement a [Carry Lookahead adder](https://www.geeksforgeeks.org/carry-look-ahead-adder/#) just for fun.
 
 ### SUB
 
-I'm going to add to the adder (yes, that pun was intended) by negating the B input. Remember, A - B is simply A + (-B).  I could just put in the "Subtractor module" but I want to share the same adder module for both functions considering in the RISC-V ISA, the SUB instruction is literally just the ADD instruction with one bit change (funct7[5] = 1). I'll use that bit change to mux out a positive or negative secondary operand while keeping the ADD and SUB instruction using the same funct3 ALU opcode. I've also added in a multiplexer to connect the ALU opcode bit field and an additional mux to select between B and -B for addition or subtraction.
+I'm going to add to the adder (yes, that pun was intended) by negating the B input. Remember, A - B is simply A + (-B).  I could just put in the "Subtractor module" but I want to share the same adder module for both functions considering in the RISC-V ISA, the SUB instruction is literally just the ADD instruction with one bit change (funct7[5] = 1). We will call this bit "negate" for the ALU mux between ADD and SUB. The negate input will be controlled by the control unit. When negate = 0, Sum = A + B + (Cin = 0) = A + B. When negate = 1, "Sum" = A + ~B + (Cin = 1) = A - B.
 
-![Add_Sub](https://github.com/user-attachments/assets/6a41d19e-a5a7-4863-a54e-1f8a1e2e8227)
+![image](https://github.com/user-attachments/assets/d1c0ec80-ec4c-4ac6-b884-dd1be619e27c)
 
 ### Shift Left Logical
 
-Up next is the Shift Left Logical (SLL) instruction. This will be a simple addition. I will just add in Logisim's built-in shifter module.
+Up next is the Shift Left Logical (SLL) instruction.
 
-![Shift_Left_Logical](https://github.com/user-attachments/assets/476d8b25-9d4d-4576-8957-c82ff72d9e2d)
+![image](https://github.com/user-attachments/assets/3aecc7e3-744e-4c42-86a8-fc125d50275b)
 
 ### Set if Less Than (Signed)
 
@@ -135,67 +108,67 @@ For the Set if Less Than (SLT) instruction, I will need to add flags for the ALU
 - N = Result is Negative
 	- Result is negative if the most significant bit, Result[31] is 1. The most significant bit determines the sign and if it is 1, that means the value is negative.
 	- `N = Result[31]`
+        - ![image](https://github.com/user-attachments/assets/40c042f0-7575-45dd-91d1-f7e21423cbb3)
 - Z = Result is Zero
 	- Result is zero if the 32-bit NOR gate is 1. Remember, a NOR gate can only be 1 if both values are zero.
 	- `Z = Result[31] ⊽ Result[30] ⊽ ... Result[1] ⊽ Result[0]`
+        - ![image](https://github.com/user-attachments/assets/42e3e852-c3d0-4939-8769-5bd7c7847757)
 - C = Carry Out
-	- We will use the carry out from the CLA32 block for this, but that's not enough. There can only be a carry out on only addition or subtraction operations (when ALU_Op = 000). We can use a 3-input NOR gate for this and then AND that with the carry out.
-	- `C = (ALU_Op[2] ⊽ ALU_Op[1] ⊽ ALU_Op[0]) ∧ Cout`
+	- We will use the carry out from the CLA32 block for this
+        - ![image](https://github.com/user-attachments/assets/82d72b04-91a9-4276-a78b-ff03d851b9b2)
 - V = Overflow
 	- The result overflowed if these conditions are true:
 		1. The A operand and Sum have different signs.
 			- `A[31] ⊕ Sum[31]`
 		2. Either the A and B operands have the same sign and the ALU is performing addition OR the A and B operands have different signs and the ALU is performing subtraction.
-			- `((A[31] ⊙ B[31]) ∧ ¬ALU_Src) ∨ ((A[31] ⊕ B[31]) ∧ ALU_Src)`
-	- `V = (A[31] ⊕ Result[31]) ∧ (((A[31] ⊙ B[31]) ∧ ¬ALU_Src) ∨ ((A[31] ⊕ B[31]) ∧ ALU_Src))`
+			- `((A[31] ⊙ B[31]) ∧ ¬Negate) ∨ ((A[31] ⊕ B[31]) ∧ Negate)`
+	- `V = (A[31] ⊕ Sum[31]) ∧ (((A[31] ⊙ B[31]) ∧ ¬Negate) ∨ ((A[31] ⊕ B[31]) ∧ Negate))`
 
-![Adding_Status_Flags](https://github.com/user-attachments/assets/b1887571-e4a2-49b6-a643-5b22b570232b)
+![image](https://github.com/user-attachments/assets/c00098c3-65fd-4f92-acb7-ee5ff79f7dd2)
 
 Now that I've added flags to the ALU, I can use these flags for comparisons using *Table 5.2* from the Digital Design book. According to the table, A is less than B as signed values if (A + (-B)) causes `Sum[31] ⊕ V` to be true. 
 
-![SLT](https://github.com/user-attachments/assets/96268692-d815-4ae7-b8e5-706ba2992c45)
-
-**Note: The reason I omitted one of the conditions for Overflow from the Digital Design book was because I need to take into account that other instructions that need to use the adder such as SLT/SLTU don't share the same opcode as ADD/SUB.**
+![image](https://github.com/user-attachments/assets/12fcd4fa-173f-4557-b07a-5545351f5225)
 
 ### Set if Less Than (Unsigned)
 
 I will do the exact same thing from SLT except this time the comparison will be unsigned. To determine if A < B as unsigned, `¬Cout` must be true.
 
-![SLTU](https://github.com/user-attachments/assets/c0a29d1f-dc94-4f3b-a24a-29183cc27e91)
+![image](https://github.com/user-attachments/assets/39d974c9-2454-4f7e-913c-695aa25da7d3)
 
 ### XOR
 
 This one is pretty easy. I just simply added a 32-bit XOR gate for this one.
 
-![XOR](https://github.com/user-attachments/assets/f86a1101-f363-43c1-9cd3-82415bf64188)
+![image](https://github.com/user-attachments/assets/6ec14877-9cfa-4031-94a5-b59a1869c5ca)
 
 ### Shift Right Logical
 
 Similarly to the Shift Left Logical, I will add in the shifter module but instead set it up in Logical Right Shift mode.
 
-![Shift_Right_Logical](https://github.com/user-attachments/assets/1c6a4149-bb1e-45db-9e08-ef6cfb2d19e0)
+![image](https://github.com/user-attachments/assets/d7f3a8e7-d655-4912-b3c3-1881944e688e)
 
 ### Shift Right Arithmetic
 
 Since the SRA instruction shares the same opcode with SRL, I will use the special bit to differentiate the two similarly with ADD vs SUB. I will mux out the two logical shift and arithmetic shift with a multiplexer.
 
-![Shift_Right_Arithmetic](https://github.com/user-attachments/assets/e6a23c79-e7ab-4d95-9202-5e59b4a3f30e)
+![image](https://github.com/user-attachments/assets/48475383-d133-4b97-bc41-36e5512133a6)
 
 ### OR
 
 I just simply added a 32-bit OR gate for this one.
 
-![OR](https://github.com/user-attachments/assets/b8c8b6d1-0528-4fb5-bda8-663346973435)
+![image](https://github.com/user-attachments/assets/f7e9d03b-4443-4e16-901d-df7e2e088c06)
 
 ### AND
 
 I just simply added a 32-bit AND gate for this one.
 
-![AND](https://github.com/user-attachments/assets/afd5d1bd-8850-4a9a-9e70-11c7c4365645)
+![image](https://github.com/user-attachments/assets/1503cd6b-bb03-4b6c-96c4-5c560927983e)
 
 ## CPU Datapath
 
-My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. If I wish to add more to it, I will do that later. Now it's time to connect these blocks together to implement each instruction one at a time.
+My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together to implement each instruction one at a time.
 
 ![Basic_Blocks_No_Connection](https://github.com/user-attachments/assets/01fb0d39-e527-432e-aafd-e6c9bb04f6e1)
 

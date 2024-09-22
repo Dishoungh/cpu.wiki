@@ -168,13 +168,32 @@ I just simply added a 32-bit AND gate for this one. With the base ALU complete, 
 
 ## Control Unit
 
-Instead of using structural modeling to describe the control unit, I will just basic behavioral modeling since that will make adding new instructions easiest. Check `control_unit.v` to see how the control unit works. I just made all the instruction permutations I need in a giant case statement.
+Instead of using structural modeling to describe the control unit, I will just basic behavioral modeling since that will make adding new instructions easiest. Check `control_unit.v` to see how the control unit works. I just made all the instruction permutations I need in a giant case statement. From the 32-bit instruction, the control unit will have several outputs:
+- ALU_Op: The 3-bit ALU opcode
+- Negate: Signals the ALU to negate B (used for subtraction or comparing A to B for SLT/SLTU)
+- RegWrite: Signals the Register File to write data to a destination register
+- B_Src: Selects whether to use rs2 or the immediate value as B for the ALU
+- MemSigned: Signals the Data Memory block to sign extend dout or not
+- MemWrite: Signals the Data Memory block to store data in memory
+- MemRead: Signals the Data Memory block to load data from memory onto dout
+- MemSize: Signals the Data Memory block whether the data to load or store is a byte (00), a half word (01), or a word (10). MemSize = 11 is an invalid code.
+- BEQ: Instruction is a BEQ instruction
+- BNE: Instruction is a BNE instruction
+- BLT: Instruction is a BLT instruction
+- BGE: Instruction is a BGE instruction
+- BLTU: Instruction is a BLTU instruction
+- BGEU: Instruction is a BGEU instruction
+- LUI: Instruction is a LUI instruction
+- AUIPC: Instruction is a AUIPC instruction
+- JAL: Instruction is a JAL instruction
+- JALR: Instruction is a JALR instruction
+- Valid: Instruction is valid
 
 ![image](https://github.com/user-attachments/assets/8b7a934f-fc5c-45cf-927c-b3d3aa42ad8c)
 
 ## CPU Datapath
 
-My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together to implement each instruction one at a time. Here are all of the starting blocks:
+My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together:
 
 ![image](https://github.com/user-attachments/assets/c5ac7115-5a65-4ae6-a15c-6a273981c98d)
 
@@ -210,107 +229,37 @@ Here is the top-level circuit with the ADDI instruction implemented:
 
 ![image](https://github.com/user-attachments/assets/cb093f15-1aef-4d1d-977b-481a7d53f401)
 
------------------------------------------------------------------------------------------
-
 ### Finishing the Base Datapath
 
 Now that I've implemented the ADDI instruction, it's not too much work to modify the datapath to support the rest of the ALU instructions: `ADD, SUB, SLL, SLLI, SLT, SLTI, SLTU, SLTIU, XOR, XORI, SRL, SRLI, SRA, SRAI, OR, ORI, AND, and ANDI`. I needed to implement ADDI first since I needed a way to initialize registers with values in the program.<br>
 
-I need to connect Instruction[24:20] to Read_Register to represent "rs2", the second register address. I also need to select between the sign-extended immediate from the previous ADDI instruction or Reg2_Out. This will be controlled by the Control Unit.<br>
+I need to connect Instruction[24:20] to Read_Register to represent "rs2", the second register address. I also need to select between the sign-extended immediate from the previous ADDI instruction or Reg2_Out. This will be controlled by the Control Unit.<br>.
 
-![Adding_Wires_for_ADD](https://github.com/user-attachments/assets/b6aa28e4-7236-4bf3-a59c-f0076e70baa7)
-
-In the Control Unit, now I need some logic to control the outputs because, right now, we're just hard-setting these outputs to certain values with no logic. The ALU_Op output will equal the funct3 input ONLY on these specific opcodes:
-- 0010011 (ADDI/SLTI/SLTIU/XORI/ETC)
-- 0110011 (ADD/SUB/SLL/SLT/SLTU/ETC)
-
-Otherwise, the ALU_Op will be all zeroes...for now. The ALU_Src will only equal funct7[5] only on R-type instructions (Opcode = 0110011). Also, ALU_Src will equal 1 for all B-type instructions (Opcode = 1100011) since branches are comparisons and comparing use subtraction. This also means I will likely have to add input pins to the Control Unit for the ALU flags.<br>
-
-The RegWrite output will only equal 1 for instructions with a destination register field:
-- LUI (Opcode = 0110111)
-- AUIPC (Opcode = 0010111)
-- JAL (Opcode = 1101111)
-- JALR (Opcode = 1100111)
-- LB/LH/LW/LBU/LHU (Opcode = 0000011)
-- ADD/SUB/SLT/ETC (Opcode = 0110011)
-- ADDI/SLTI/XORI/ETC (Opcode = 0010011)
-
-The B_Src will only equal 1 for instructions that use an immediate value instead of a secondary register value.
-- LUI (Opcode = 0110111)
-- AUIPC (Opcode = 0010111)
-- JAL (Opcode = 1101111)
-- JALR (Opcode = 1100111)
-- LB/LH/LW/LBU/LHU (Opcode = 0000011)
-- SB/SH/SW (Opcode = 0100011)
-- ADDI/SLTI/XORI/ETC (Opcode = 0010011)
-
-![Control_Unit](https://github.com/user-attachments/assets/080e21ca-2c8a-4a94-afd8-70443ee035d1)
-
-This is the completed circuit for the ADD instruction.
-
-![Completed](https://github.com/user-attachments/assets/d2189e28-3aa5-442b-ae57-61103b2f837d)
+![image](https://github.com/user-attachments/assets/13ba1485-ab8f-4978-86c0-457cd9a2f800)
 
 ### Store and Load
 
-Now all of the ALU operations are implemented and the datapath has been set up for them. It's time to implement memory-based instructions (store/load). To implement the store instructions (SB/SBU/SH/SHU/SW), I have to make more adjustments to the Control Unit. The Control Unit now has to output these signals:
+Now all of the ALU operations are implemented and the datapath has been set up for them. It's time to implement memory-based instructions (store/load). MemSigned from the Control Unit connects to `signext` of the Data Memory block. MemWrite goes to the store port. MemRead goes to the load port. MemSize[1:0] goes to size[1:0]. The ALU result connects to the addr port. rs2 from the Register File connects to din.
 
-- MemSigned: This signals to the Data memory controller to sign extend a loaded value.
-	- This signal only goes high only on these load instructions: LB and LH
-- MemWrite: This enables the data memory block to store a value.
-	- This signal only goes high on store instructions (SW/SH/SB)
-- MemRead: This enables the data memory block to read a value.
-	- This signal only goes high on load instructions (LW/LH/LHU/LB/LBU)
-- Size_Flag: This tells the data memory block if the CPU is storing/loading a byte, a half word, or full word
-	- Size_Flag[1]: Since Size_Flag = 11 means invalid, I actually only care about when Size_Flag[1] is zero. Size_Flag[1] is zero only on these instructions: LB, LBU, LH, LHU, SB, and SH.
-	- Size_Flag[0]: Since Size_Flag = 11 means invalid, I actually only care about when Size_Flag[0] is zero. Size_Flag[0] is zero only on these instructions: LB, LBU, LW, SB, and SW.
+![image](https://github.com/user-attachments/assets/b86ff9b5-751e-4822-9411-19be173f7fb6)
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/fd284376-c106-4d99-912a-68a4f9981d9c)
+Finally, I need to mux between dout and the ALU result. The selection bit will be MemRead since on load instructions, the data output from the Data Memory block will be used.
 
-In the top-level circuit, I need to connect the ALU result to the Address port of the data memory since the ALU will add offsets for target address on data memory. Also, I'll connect the new outputs of the control unit to the appropriate ports of the data memory. Since for store instructions, rs2 is the source register that carries the value to store in data memory, I'll connect Reg2_Out to Data_In of the Data Memory block.<br>
-
-![Connecting_to_Data_Memory](https://github.com/user-attachments/assets/57d22cf9-f4f0-44b1-a4db-62a7f7250618)
-
-Because the store instruction now has the immediate bits separated, the CPU needs to control two different immediate sources: one from Instruction[31:20] or Instruction[31:25,11:7]. To select between the two, I'll use a multiplexer and the MemWrite output from the Control Unit will act as the selector since the CPU uses Instruction[31:25,11:7] to generate the immediate only on store instructions.
-
-![Immediate_Source](https://github.com/user-attachments/assets/d1585a44-e2ea-414f-99e3-d75cc9700c63)
-
-For the final piece of the puzzle, now I need to connect Data_Out from the Data Memory block to the Write_Data that is already taken by the ALU Result. I will simply add another multiplexer that will select whether to use the ALU Result or the Data Out from memory. The MemRead output from the Control Unit will act as the selector.
-
-![Connecting_Memory_to_Regfile](https://github.com/user-attachments/assets/55cdf99c-1ad9-4d96-87de-a249eb45809a)
+![image](https://github.com/user-attachments/assets/8d98c116-c5b8-4699-bdee-5c54cc9824fb)
 
 ### Conditional Jumps
 
-I have now successfully implemented the load and store commands. We're getting close to a fully working single-cycle CPU. But there's a problem. Up until this point, my programs were running sequentially. I now need to implement branching instructions.<br>
+I have now successfully implemented the load and store commands. We're getting close to a fully working single-cycle CPU. But there's a problem. I now need to implement branching instructions; otherwise, programs will just run exactly in order.<br>
 
-To support branching instructions, the CPU needs to choose between using (PC + 4) or (PC + Sign_Extended_Immediate). In branch instructions, the immediate field is broken up into multiple fields.
-- Instruction[31] = Immediate[12]
-- Instruction[30:25] = Immediate[10:5]
-- Instruction[11:8] = Immediate[4:1]
-- Instruction[7] = Immediate[11]
+To support branching instructions, the CPU needs to choose between using (PC + 4) or (PC + Sign_Extended_Immediate).<br>
 
-I have to expand the immediate source multiplexer to support 4 sources of immediates:
-- 00 = I-Type Immediate = Sign_Ext(Instruction[31:20])
-- 01 = S-Type Immediate = Sign_Ext(Instruction[31:25,11:7])
-- 10 = B-Type Immediate = Sign_Ext({Instruction[31,7,30:25,11:8],1'b0})
-- 11 = Invalid (For this, I'll connect an immediate of 0 as a default but the control unit will be designed to where this case should never happen)
+![image](https://github.com/user-attachments/assets/5ecb9630-715c-4de1-88ef-1064d621b83b)
 
-![Adding_Immediate_Source](https://github.com/user-attachments/assets/05737251-37e9-4d39-8ab9-862ccdf845f1)
+In the block design, I created a new sub-block to help determine if a branch will be taken.
 
-In the control unit, I already connected the ALU flags (Negative, Zero, Carry, and Overflow) as inputs and I will use these to determine to take a branch or not based on the instruction:
-- BEQ: A branch is taken when rs1 = rs2 (Zero = 1)
-- BNE: A branch is taken when rs1 =/= rs2 (Zero = 0)
-- BLT: A branch is taken when rs1 < rs2 (Negative ⊕ Overflow = 1)
-- BGE: A branch is taken when rs1 >= rs2 (Negative ⊙ Overflow = 1)
-- BLTU: A branch is taken when rs1 < rs2 (Carry = 0)
-- BGEU: A branch is taken when rs1 >= rs2 (Carry = 1)
+![image](https://github.com/user-attachments/assets/89f6883d-2f19-4639-9f18-59b60e4042f4)
 
-Also, I made another circuit optimization by replacing the routing for funct3 field to a decoder to make the circuit slightly simpler.<br>
-
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/ec8e2f94-5a38-4042-9ef1-5bb1165f4d93)
-
-With the new BranchFlag output from the Control Unit, I simply just connected that to a mux and added an additional mux to select (PC + 4) or (PC + Immediate).
-
-![Attaching_BranchFlag](https://github.com/user-attachments/assets/ab66bb61-157c-4a3b-a857-73a6c7bb955b)
+![image](https://github.com/user-attachments/assets/e56c43df-a184-4612-95d9-dbe80a2809e4)
 
 ### Upper Immediate
 

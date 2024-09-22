@@ -277,7 +277,7 @@ The other MUX selects between the B_Src mux and the +4 constant so for JAL instr
 
 For the final piece, for JALR instructions, two more muxs are needed. One to select between the ALU_Memory Mux and `PC + 4`. For JALR instructions, PC + 4 can be stored in a destination register. Also, the jump address will be calculated by the ALU, so we will pass that directly into the PC_In input.
 
-Here is my [block design circuit PDF](https://github.com/user-attachments/files/17091467/rv32i_bd.pdf).
+Here is my [block design circuit PDF](https://github.com/user-attachments/files/17091499/riscv.pdf)
 
 ## Verifying RV32I
 

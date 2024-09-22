@@ -166,9 +166,17 @@ I just simply added a 32-bit AND gate for this one. With the base ALU complete, 
 
 ![image](https://github.com/user-attachments/assets/d9a20635-fbec-4fc9-bbfa-e88dc1935ccc)
 
+## Control Unit
+
+Instead of using structural modeling to describe the control unit, I will just basic behavioral modeling since that will make adding new instructions easiest. Check `control_unit.v` to see how the control unit works. I just made all the instruction permutations I need in a giant case statement.
+
+![image](https://github.com/user-attachments/assets/8b7a934f-fc5c-45cf-927c-b3d3aa42ad8c)
+
 ## CPU Datapath
 
-My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together to implement each instruction one at a time.
+My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together to implement each instruction one at a time. Here are all of the starting blocks:
+
+![image](https://github.com/user-attachments/assets/c5ac7115-5a65-4ae6-a15c-6a273981c98d)
 
 ### Fetching Instructions
 
@@ -180,11 +188,11 @@ The Program Counter value is stored in the `pc` register in the Register file.
 
 To fetch instructions, connect the PC_Out from the register file to the address input of the program memory. I also went ahead and connected the clock and reset pins to the clock and reset inputs of the data memory and register file blocks.
 
-![Connecting_Program_Counter](https://github.com/user-attachments/assets/7f80d549-acbf-4e35-847e-4eb641582b83)
+![image](https://github.com/user-attachments/assets/e18e52c0-d276-41e0-9de0-80140ff63d45)
 
 But to update the program counter and execute the next instruction, I have to add 4 to the program counter and update the program counter value on the next clock cycle.
 
-![Adding_4_to_Program_Counter](https://github.com/user-attachments/assets/6292569f-c020-40f9-86ec-bd67a5c725b1)
+![image](https://github.com/user-attachments/assets/f40315e3-6200-4e1f-bac6-44f36cfa4294)
 
 With this current setup, the CPU can now fetch sequential instructions by always adding 4 to the current program counter. However, the rest of the components need to be attached and eventually I will need to implement branching logic. That will come later.<br>
 
@@ -192,28 +200,19 @@ With this current setup, the CPU can now fetch sequential instructions by always
 
 For the first part of my instructions, I need to initialize the registers with some values. I can't do much of anything when all the register values are zeroes. The *ADDI* instruction will be used to insert 12-bit immediate values. <br>
 
-In the Program Memory module, I can directly edit the instructions in a hex editor and save/load a file.<br>
-
 To implement the `ADDI` function, I first need to break apart and decode the instruction. Instruction[6:0] represent the OpCode. I will input that into the CPU control unit.<br>
 
-Instruction[11:7] is the destination register or the "Write_Register" in my register file.<br>
+Instruction[11:7] is the destination register or the "Write_Register" in my register file and Instruction[14:12] is the funct3 field. Instruction[19:15] is the first source register or "Read Register 1" in my register file. I will split the instruction bits for the Read_Register1 input and put Reg1_out into the "A" port of the ALU. RegWrite from the control unit connects to the `we` port of the Register File. <br>
 
-Instruction[14:12] is the funct3 field, which is the ALU_Op input. The obvious thought is to directly connect funct3 to the ALU_Op, but I will actually input it to the Control Unit since I know there will be some other instructions that may or may not have the ALU operation encodings. I will go ahead and connect funct7[5] or Instruction[30] to the Control Unit as well. Since, for now, there is no logic to determine the ALU_Op and ALU_Src outputs yet, I will just connect a plain wire from the funct3/funct7_5 inputs to the ALU_Op/ALU_Src outputs respectively as shown in the screenshot for the Control Unit below.<br>
-
-![Control_Unit](https://github.com/user-attachments/assets/3119dbf6-9608-4792-8f43-b335f472819c)
-
-Instruction[19:15] is the first source register or "Read Register 1" in my register file. I will split the instruction bits for the Read_Register1 input and put Reg1_out into the "A" port of the ALU.<br>
-
-Instruction[31:20] is the 12-bit sign-extended immediate value to add to the value of the rs1. All I have to do here is place a bit extender that will be sign-extended and connect that to the "B" port of the ALU.<br>
-
-After that, I must make a connection to the Write_Enable input of the Register File. I'll have the Control Unit handle this. For now, there's no logic since we're assuming all ADDI instructions will write to some destination register. So, the RegWrite output will always be 1.
-
-![Control_Unit2](https://github.com/user-attachments/assets/629b7b1d-64ca-4fb7-9dc9-be63f6c80c50)
+Instruction[31:20] is the 12-bit sign-extended immediate value to add to the value of the rs1. All I have to do here is have the 32-bit immediate value be determined by the control unit and connect that to the "B" port of the ALU.<br>
 
 Here is the top-level circuit with the ADDI instruction implemented:
-![ADDI_Implemented](https://github.com/user-attachments/assets/417fc656-423c-4410-a56c-7750fb2568e5)
 
-### ALU Datapath
+![image](https://github.com/user-attachments/assets/cb093f15-1aef-4d1d-977b-481a7d53f401)
+
+-----------------------------------------------------------------------------------------
+
+### Finishing the Base Datapath
 
 Now that I've implemented the ADDI instruction, it's not too much work to modify the datapath to support the rest of the ALU instructions: `ADD, SUB, SLL, SLLI, SLT, SLTI, SLTU, SLTIU, XOR, XORI, SRL, SRLI, SRA, SRAI, OR, ORI, AND, and ANDI`. I needed to implement ADDI first since I needed a way to initialize registers with values in the program.<br>
 
@@ -350,77 +349,6 @@ After that, I have to create 3 more MUX.
 We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am aware that my architecture leaves much to be desired and there is much room for improvement. The first step beyond this design is to extend the architecture to support 64 bits since Logisim is capable of handling 64 bit data for the memory elements.
 
 # Part II: RV64I
-
-Just for fun, I want to extend my 32-bit CPU into a 64-bit one and design it to accommodate the RV64I ISA. According to the released spec, RV64I widens XLEN (register data length) to 64 bits. The instructions are still all 32 bits, which makes things easy for me to port over my design. There are, however, some extra instructions and changes I need to make:
-
-- ADDIW: Adds the sign-extended 12-bit immediate to rs1 and produces a 32-bit result, ignoring overflow. Basically, the result's upper 32 bits will be zeroed out.
-- ADDW/SUBW: Adds or subtracts rs1 and rs2's 32-bit values and produce a 32-bit result, ignoring overflows.
-- SLLI/SRLI/SRAI: Instruction[25] is now used as shamt[5]. In RV32I, that bit was zero since the shift amount (shamt) field was only 5 bits. For RV64I, it's 6 bits. 
-- SLLIW/SRLIW/SRAIW: Uses the original RV32I instruction where the shamt field is limited to 5 bits. Instruction[25] is reserved (zeroed out) and whatever the result from these instructions are will have their upper 32 bits zeroed out for a proper 32-bit.
-- LD loads a 64-bit value to rd.
-- LW loads a 32-bit value from memory and sign-extends the value to 64-bits. `LWU` instruction is added to not sign extend the result to 64-bits. 
-
-## Upgrading the Regfile
-
-First thing I need to do to upgrade my CPU to 64 bits is to change the internal registers in the Internal_Registers block. All I did was change everything from 32 bits to 64 bit lengths.
-
-![Upgrading_Regfile](https://github.com/user-attachments/assets/d0eadb54-3245-4311-9f3d-70e5c23399b1)
-
-## Upgrading the Program Memory
-
-![Upgrading_Program_Memory](https://github.com/user-attachments/assets/8b824b08-491e-4f42-acca-3551bf3f8d57)
-
-## Upgrading the Data Memory
-
-I need to make some slight changes to the RAM block of my data memory unit since we're now adding additional parameters to how we load and store data.
-- Store/Load Byte
-   - Stores/Loads 8 bits (Sign extend value when loading)
-- Store/Load Byte (Unsigned)
-   - Stores/Loads 8 bits (Treats value as unsigned)
-- Store/Load Half Word
-   - Stores/Loads 16 bits (Sign extend value when loading)
-- Store/Load Half Word (Unsigned)
-   - Stores/Loads 16 bits (Treats value as unsigned)
-- Store/Load Word
-   - Stores/Loads 32 bits (Sign extend value when loading)
-- Store/Load Word (Unsigned)
-   - Stores/Loads 32 bits (Treats value as unsigned)
-- Store/Load Long Word
-   - Stores/Loads 64 bits
-
-### RAM Block
-
-In my RAM block, I conveniently have a Size Flag code that was reserved as "Invalid". I can use this to designate "Store/Load Long Word", which will load or store 64 bit long words.
-
-![Upgrading_RAM_Block](https://github.com/user-attachments/assets/bd5d130c-9e82-4741-b85f-0a50b8809396)
-
-### Data Memory Circuit
-
-After upgrading the RAM block, upgrading the outer Data Memory block is simple.
-
-![Upgrading_Data_Memory](https://github.com/user-attachments/assets/e203eaec-d9e7-402e-808e-c2033aeba422)
-
-## Upgrading the ALU
-
-Upgrading the ALU requires a few changes.
-
-### Adder
-
-I need to add 8 more CLA4 blocks to create a CLA64 block and added a Cin input to fix the comparison logic.
-
-![Improved_CLA](https://github.com/user-attachments/assets/c8533e40-b3e1-41dc-a66e-313c0c3aa646)
-
-After upgrading the ALU Adder, I also wanted to rename the "ALU_Src" input to "Negate" to make it more obvious of what it does.
-
-![Improved_ALU](https://github.com/user-attachments/assets/afebe929-550c-42c9-82d8-eb591bb0a8ee)
-
-## Upgrading the Control Unit
-
-To upgrade the control unit, I want to completely overhaul the control unit. Credit to [sarvel](https://sarvel.xyz/) for bringing this to my attention, but it is more realistic for me to implement the control unit / instruction decoding process via ROM than hardwiring combinational logic. I will save the ROM data contents as `Microcode`. I will also add additional outputs. The WordFlag signals that a "word instruction" is being executed, which means the upper 32-bits are ignored. The valid signals that a valid instruction is detected. This may be changed later, but to exercise a slight bit of foresight, I want the branch to be determined outside of the control unit / instruction decoder to be more "pipeline-friendly". 
-
-![Control_Unit_ROM](https://github.com/user-attachments/assets/dee04341-4e5e-4c96-9ae3-817ab5a62d21)
-
-I've added a [new wiki page](https://github.com/Dishoungh/cpu/wiki/Instruction-Decoding-Table) for my decoding table.
 
 ## Verifying RV64I
 

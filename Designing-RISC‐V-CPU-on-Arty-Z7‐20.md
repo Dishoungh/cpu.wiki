@@ -281,7 +281,9 @@ Here is my [block design circuit PDF](https://github.com/user-attachments/files/
 
 ## Verifying RV32I
 
-[TBD]
+To help with debugging, I'm going to use ILAs (Internal Logic Analyzers). I will add the ILA in the Register File to spoof the data.
+
+![image](https://github.com/user-attachments/assets/06fd46b3-328b-43fa-8ad8-2dd3ddca61e1)
 
 # Part II: RV32IM
 

@@ -261,102 +261,67 @@ In the block design, I created a new sub-block to help determine if a branch wil
 
 ![image](https://github.com/user-attachments/assets/e56c43df-a184-4612-95d9-dbe80a2809e4)
 
-### Upper Immediate
+### Upper Immediate (Finishing Base ISA)
 
-In the Control Unit, I created two more outputs:
-- LUI_Flag
-- AUIPC_Flag
+To finish the RV32I, I added multiplexers to accommodate the LUI, AUIPC, JAL, and JALR instructions. For LUI instructions, a multiplexer needs to select between rs1 and 0 so rd = 0 + immediate.
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/97c1e487-7574-4430-bd51-cccbc644b8e7)
+![image](https://github.com/user-attachments/assets/92013d48-61af-4d35-be46-770f0cb79651)
 
-The reason is I may need to create more datapath modifications to accommodate the U-type instructions. For LUI and AUIPC instructions, I need to create an additional immediate source. This immediate source takes Instruction[31:12] and create an immediate at the upper 20 bits and the lower 12 bits are zeroed out. I will create another mux to select between this immediate source or the others. 
+For AUIPC and JAL instructions, two more multiplexers are needed. One mux selects between the LUI mux output and the Program Counter input. This is so we can add the current program counter with some number to store in a destination register.
 
-![Additional_Immediate_Source](https://github.com/user-attachments/assets/3feb624a-cef9-4521-8802-7fcef78c164a)
+![image](https://github.com/user-attachments/assets/7f8d9623-5114-4327-a576-3c498e37aaf1)
 
-After creating another immediate source, I created other mux to determine the A operand of the ALU. One for the PC for the AUIPC instruction. In that instruction, the ALU will calculate (PC + Immediate[31:12]), so I need to put the Program Counter value into A. For the LUI instruction, I don't want the Regfile to output any of the internal register values since the rs1 and rs2 fields are covered by the Immediate[31:12], so it's possible for a non-zero value to be passed into the Read_Register1 input. To counter this, I placed another mux to where if LUI_Flag = 0, the normal Reg1_Out will pass through. If LUI_Flag = 1, a value of zero is passed through since the ALU Result will be (0 + Immediate[31:12]). I don't want a nonzero value added onto the immediate.
+The other MUX selects between the B_Src mux and the +4 constant so for JAL instructions, the result will be PC + 4 stored into `rd`. For AUIPC, the result will be PC + imm into `rd`. 
 
-![Top-Level-Circuit](https://github.com/user-attachments/assets/711d90c9-8ad1-4674-b2c7-575969fa341d)
+![image](https://github.com/user-attachments/assets/9c116d25-b0dd-49f3-8f5e-af9e37398847)
 
-### Completing the Base ISA
+For the final piece, for JALR instructions, two more muxs are needed. One to select between the ALU_Memory Mux and `PC + 4`. For JALR instructions, PC + 4 can be stored in a destination register. Also, the jump address will be calculated by the ALU, so we will pass that directly into the PC_In input.
 
-There are two instructions left to implement: Jump-and-Link (JAL) and Jump-and-Link-Regster (JALR). These instructions unconditionally change the program counter, resulting in a jump. In the Control Unit, I'm going to be lazy and add two outputs for the JAL and JALR AND gates.
+Here is my full top-level circuit:
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/9e0fed9f-1ed5-44fe-bcaf-02cf4b2896d7)
 
-In the top level, I need to add yet another immediate source. This time, whenever a JAL instruction is detected, the immediate generated will be SignExtended{Instruction[31], Instruction[19:12], Instruction[20], Instruction[30:21], 1'b0}. Now that there are branch-type and jump-type instructions, I have to tie the select of the PC Source mux to the JAL and JALR flags now. What I'll do is OR the BranchFlag and JAL_Flag outputs and put that into the select of the MUX.
 
-![Additional_Immediate_Source](https://github.com/user-attachments/assets/8aa2fa9f-0d9f-4c2d-ae15-d95f2150f6bd)
-
-After that, I have to create 3 more MUX.
-
-- Right before the B port of the ALU, I have to select between (Reg2_Out or Immediate) or the constant 4. In JAL instructions, I have to store PC + 4 in the destination register. The AUIPC already forwards the PC value so I'll use that to add PC + 4 from the ALU and place the result into the destination register.
-- Right before the Write_Data port of the Regfile, I need to select between the (ALU_Result or Memory_Result) or PC + 4. The reason for this is for JALR, I need to use the ALU to calculate rs1 + immediate for the new PC value.
-- Right before the PC_In port of the Regfile, I need to select between (PC + 4) or (PC + Imm). This is probably not the most efficient way to solve this structural dependency issue, but I need to swap between using PC + 4 or PC + Imm from the PC_Adder or the ALU. I hope that the final circuit below will make my intentions a bit clearer.
-
-![Complete_Circuit](https://github.com/user-attachments/assets/148b7726-e3a3-4f12-942d-f5fe1cf46f21)
-
-We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am aware that my architecture leaves much to be desired and there is much room for improvement. The first step beyond this design is to extend the architecture to support 64 bits since Logisim is capable of handling 64 bit data for the memory elements.
-
-# Part II: RV64I
-
-## Verifying RV64I
-
-This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try.
-
-To do this, I need to install the [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain). There are installation instructions included in the repo README. This comes with a version of GCC and other compilers for the RISC-V architecture. Along with that, I can use the toolchain to compile a series of sample programs in the riscv-tests repository.
-
-After getting the toolchain and compiling the test programs in the riscv-test repo, I used `objcopy` to dump the .elf into a .dump file.
-
-`riscv64-unknown-elf-objcopy -O binary ./(ELF) ./(FILE).dump`
-
-Then, I hexdumped the little-endian instruction data into a .hex file.
-
-`hexdump -v -e '4/1 "%02x" "\n"' ./(FILE).dump ./(FILE).hex`
-
-In Logisim, I had to make some slight adjustments. First, apparently, the RV64I doesn't have 64-bit instructions. At first, I thought the RV64I instruction set just zero-extended the instruction data. This is an easy fix. Just simply select the "Quad" option in the program ROM and change the PC + 8 back to PC + 4 and it should work again like RV32I.
-
-![Fixing_Program_Memory](https://github.com/user-attachments/assets/738276f3-4e8b-4bdf-89f5-99ff7a8c2ce2)
-![Changed_Branch_Structure](https://github.com/user-attachments/assets/ff00e4f4-06ac-41c5-bcea-7ca9afccd698)
-
-Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
-
-# Part III: RV64IM
+## Verifying RV32I
 
 [TBD]
 
-# Part IV: RV64IMF
+# Part II: RV32IM
 
 [TBD]
 
-# Part V: RV64IMFD
+# Part III: RV32IMF
 
 [TBD]
 
-# Part VI: RV64IMFD+Zicsr
+# Part IV: RV32IMFD
 
 [TBD]
 
-# Part VII: RV64IMAFD+Zicsr
+# Part V: RV32IMFD+Zicsr
 
 [TBD]
 
-# Part VIII: RV64IMAFD+Zicsr+Zifencei (RV64G)
+# Part VI: RV32IMAFD+Zicsr
 
 [TBD]
 
-# Part IX: Pipelined Microarchitecture
+# Part VII: RV32IMAFD+Zicsr+Zifencei (RV32G)
 
 [TBD]
 
-# Part X: Branch Prediction
+# Part VIII: Pipelined Microarchitecture
 
 [TBD]
 
-# Part XI: Out-of-Order Execution
+# Part IX: Branch Prediction
 
 [TBD]
 
-# Part XII: Privileged Spec
+# Part X: Out-of-Order Execution
+
+[TBD]
+
+# Part XI: Privileged Spec
 
 [TBD]
 

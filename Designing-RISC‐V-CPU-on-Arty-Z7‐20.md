@@ -162,15 +162,13 @@ I just simply added a 32-bit OR gate for this one.
 
 ### AND
 
-I just simply added a 32-bit AND gate for this one.
+I just simply added a 32-bit AND gate for this one. With the base ALU complete, here is what it looks like:
 
-![image](https://github.com/user-attachments/assets/1503cd6b-bb03-4b6c-96c4-5c560927983e)
+![image](https://github.com/user-attachments/assets/d9a20635-fbec-4fc9-bbfa-e88dc1935ccc)
 
 ## CPU Datapath
 
 My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together to implement each instruction one at a time.
-
-![Basic_Blocks_No_Connection](https://github.com/user-attachments/assets/01fb0d39-e527-432e-aafd-e6c9bb04f6e1)
 
 ### Fetching Instructions
 
@@ -178,7 +176,7 @@ For the CPU to even execute anything, it needs to be given instructions. Instruc
 
 The Program Counter value is stored in the `pc` register in the Register file.
 
-![Program_Counter_Fetching_Instruction](https://github.com/user-attachments/assets/6107324d-36ef-4924-a7fe-fd9742006949)
+![image](https://github.com/user-attachments/assets/8e22ad34-d392-442c-8c01-af7431b5f4cd)
 
 To fetch instructions, connect the PC_Out from the register file to the address input of the program memory. I also went ahead and connected the clock and reset pins to the clock and reset inputs of the data memory and register file blocks.
 

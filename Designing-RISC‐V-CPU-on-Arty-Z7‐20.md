@@ -295,7 +295,7 @@ After creating the object dump, I translated the binary code into a hexdump: `he
 
 To make the contents readable for Xilinx, I need to translate this into a .coe file to initialize ROM memory with. All I have to do is add the lines:<br>
 `MEMORY_INITIALIZATION_RADIX=16;`<br>
-`MEMORY_INITIALIZATION_VECOTR=`
+`MEMORY_INITIALIZATION_VECTOR=`
 
 And add a semicolon at the last instruction. Finally, add the coefficients file.
 

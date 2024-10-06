@@ -297,7 +297,7 @@ To make the contents readable for Xilinx, I need to translate this into a .coe f
 `MEMORY_INITIALIZATION_RADIX=16;`<br>
 `MEMORY_INITIALIZATION_VECTOR=`
 
-And add a semicolon at the last instruction. Finally, add the coefficients file.
+And add the comma at the last instruction with a semicolon. Finally, add the coefficients file.
 
 ![image](https://github.com/user-attachments/assets/6889a293-d4f4-4e8e-a363-322800e5f7b1)
 

@@ -293,7 +293,7 @@ After installing the toolchain, I configured and compiled the assembly code in t
 
 After creating the object dump, I translated the binary code into a hexdump: `hexdump -v -e '4/1 "%02x" ",\n"' (SRC).duump > (DEST).hex.
 
-To make the contents readable for Xilinx, I need to translate this into a .coe file to initialize ROM memory with. All I have to do is add the lines:
+To make the contents readable for Xilinx, I need to translate this into a .coe file to initialize ROM memory with. All I have to do is add the lines:<br>
 `MEMORY_INITIALIZATION_RADIX=16;`<br>
 `MEMORY_INITIALIZATION_VECOTR=`
 

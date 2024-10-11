@@ -33,7 +33,7 @@ The data memory block is simply an array of 8-bit registers. There are 8192 regi
 
 <ins>Program Memory</ins>
 
-For the program memory, I will add a 32-bit ROM (Distributed Memory Generator) with 10 bits dedicated for the address. The Data Memory block has 8 inputs and 1 output.<br>
+For the program memory, I will make a custom HDL block that initializes 1 KB of memory with a .mem file using the $readmemh. The Data Memory block has 8 inputs and 1 output.<br>
 
 Inputs
 - clk: System Clock
@@ -291,16 +291,11 @@ After installing the toolchain, I configured and compiled the assembly code in t
 
 `risc64-unknown-elf-objcopy -O binary (SRC) (DEST)`
 
-After creating the object dump, I translated the binary code into a hexdump: `hexdump -v -e '4/1 "%02x" ",\n"' (SRC).duump > (DEST).hex.
+After creating the object dump, I translated the binary code into a hexdump: `hexdump -v -e '4/1 "%02x"' (SRC).dump > (DEST).mem.
 
-To make the contents readable for Xilinx, I need to translate this into a .coe file to initialize ROM memory with. All I have to do is add the lines:<br>
-`MEMORY_INITIALIZATION_RADIX=16;`<br>
-`MEMORY_INITIALIZATION_VECTOR=`
+Finally, add the memory file.
 
-And add the comma at the last instruction with a semicolon. Finally, add the coefficients file.
-
-![image](https://github.com/user-attachments/assets/6889a293-d4f4-4e8e-a363-322800e5f7b1)
-
+![image](https://github.com/user-attachments/assets/c5955022-4bdd-450b-a587-c4ea99312093)
 
 # Part II: RV32IM
 

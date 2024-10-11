@@ -291,7 +291,9 @@ After installing the toolchain, I configured and compiled the assembly code in t
 
 `risc64-unknown-elf-objcopy -O binary (SRC) (DEST)`
 
-After creating the object dump, I translated the binary code into a hexdump: `hexdump -v -e '4/1 "%02x"' (SRC).dump > (DEST).mem.
+After creating the object dump, I translated the binary code into a hexdump: 
+
+`hexdump -v -e '4/1 "%02x" "\n"' (SRC).dump > (DEST).mem`
 
 Finally, add the memory file.
 

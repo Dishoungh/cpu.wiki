@@ -25,59 +25,50 @@ The memory units I will add are:
 
 <ins>Data Memory</ins>
 
-For the data memory, I will create a custom block to support byte enables (for byte-addressable memory).<br>
+For the data memory, I will create a custom data memory block to support byte enables (for byte-addressable memory).<br>
 
-For the RAM block, there are 9 inputs and 1 output.
+The data memory block is simply an array of 8-bit registers. There are 8192 registers in this array, making the address field 12 bits. In the overall block design, I will make the address field 32 bits but I will only use 12 of those bits in the addressing.
 
-- Inputs
-	- Unsigned0_Signed1: This will be an input to the bit extenders. In these, I can choose to either zero extend or "one" extend the output. If I choose the "sign mode" on the bit extenders, it will sign extend if I choose load a byte unsigned. If I choose the "input mode" on the bit extenders, it will blindly one or zero extend depending on the input. If I want it to correctly load a byte/half word signed or unsigned with the correct extension, I need to AND the unsigned/signed input flag with the **most significant bit** of the respective data output. That's why I included AND gates at the bit extenders.
-		- ![Unsigned_or_Signed_RAM_Block](https://github.com/user-attachments/assets/a31a8ab8-6484-4cde-88da-941d38a00709)
-	- Reset: This will asynchronously clear the contents of the RAM to a known state. No instruction will have access to this pin, but this will be here in case if I need it for any init state.
-	- Enable: This will enable either the loading or storing modes of the RAM block. This is for when I place this RAM block in outer circuit blocks. I will use the lower 24 bits of the address as the address inputs of the RAM blocks and use the upper 8 bits to decode the enables for those blocks.
-	- Load: This will flag the RAM modules in the RAM block to output data.
-	- Store: This will flag the RAM modules in the RAM block to save data from the "Data_In" input.
-	- Size_Flag: This is a 2 bit input that will signal the RAM block if I want to store or load a byte (8 bits), a half word (16 bits), or a full word (32 bits). If an invalid size flag is detected, the RAM block shouldn't do anything.
-		- 00 = Store/Load Byte
-		- 01 = Store/Load Half Word
-		- 10 = Store/Load Word
-		- 11 = Invalid
-	- Address: This is a 24-bit input that will address the individual bytes in the RAM modules.
-	- Clock: This is the clock signal to synchronously control the RAM modules.
-	- Data_In: This is a 32 bit input that will be stored if the store input is enabled. The "Size_Flag" input will determine if a byte, a half word, or a full word will be stored.
-- Outputs
- 	- Data_Out: This is a 32 bit output that represents the data that is being loaded if the Load input is enabled. The "Size_Flag" input will determine if a byte, a half word, or a full word will be loaded.
-
-![RAM_Block](https://github.com/user-attachments/assets/51715349-5d00-4843-9ca6-90e2ab947268)
-
-Now that the RAM block is implemented, I will decode 16 of these blocks to total my data memory to 256MB (16 * 16 MB = 256 MB).<br>
-
-![Data_Memory](https://github.com/user-attachments/assets/28ad58a2-60f6-4744-94a0-d07dd20a8510)
+![image](https://github.com/user-attachments/assets/8d12a2f6-d2a3-4f4f-8d3d-9f910a8caa15)
 
 <ins>Program Memory</ins>
 
-For the program memory, I will simply add one Read-Only Memory (ROM) module that is 256 with an address with of 8 bits. The maximum is 24 bits (16 MB) but that will just make program files needlessly large. 8 bits is just fine for the purposes of this project.
+For the program memory, I will make a custom HDL block that initializes 1 KB of memory with a .mem file using the $readmemh. The Data Memory block has 8 inputs and 1 output.<br>
 
-![Program_Memory](https://github.com/user-attachments/assets/c1d51fa4-7bb0-49c6-9f17-f2d463d12466)
+Inputs
+- clk: System Clock
+- arst: System Reset
+- signext: 0 = Do not sign-extend dout value | 1 = Sign-extend dout value
+- load: Loads the memory data stored in the specified address onto dout.
+- store: Stores din into the specified address.
+- addr: Memory address
+- din: Input data
+
+Outputs
+- dout: Loaded memory data
+
+![image](https://github.com/user-attachments/assets/197c4b5e-b03b-4098-8118-4f2c46991b1e)
 
 <ins>Register File</ins>
 
-According to the RISC-V spec, there are 32 general-purpose registers including a program counter register. In this module, I have 8 inputs and 3 outputs.
+According to the RISC-V spec, there are 32 general-purpose registers including a program counter register. The zero register (x0) is always zero so I connected the write enable and the d ports to zero. The Register File sub-block has 8 inputs and 3 outputs.<br>
 
-- Inputs
-	- Read_Register1: This is a 5 bit input that will be our "rs1" from the R,I,S, and B-type instruction formats. It connects to the select bits of a multiplexer that selects which register data that will output as the first register operand.
-	- Read_Register2: This is a 5 bit input that will be our "rs2" from the R,S, and B-type instruction formats. It connects to the select bits of a multiplexer that selects which register data that will output as the second register operand.
-	- Write_Data: This is a 32 bit input that will be the data to write, assuming the Write_Enable bit is asserted. 
-	- Clock: This is our clock signal.
-	- Reset: The registers are reset asynchronously. If this input asserts then all of the registers will reset. This is mainly to hard-initialize the registers to a known state.
-	- Write_Register: This is a 5 bit input that is connected to the select bits of a 5-to-32 decoder. The decoder controls the write enable bits of each register, with exception to x0 since that will always be hardcoded to a value of 0.
-	- Write_Enable: This is the enable input for the decoder to select a register to write to. If enabled, the decoder will select based on the Write_Register value. Otherwise, no register is selected.
-	- PC_In: This is the program counter value to update the pc register to. The pc register always has its write enable bit to 1 since the program counter register will always be written at every clock cycle.
-- Outputs 
-	- Reg1_Out: This is a 32 bit output that is the register data of the first register operand.
-	- Reg2_Out: This is a 32 bit output that is the register data of the second register operand.
-	- PC_Out: This is a 32 bit output that represents the current program counter value.
+Inputs
+- clk: System Clock
+- arst: System Reset
+- wData: Data to write registers with
+- PC_In: Program Counter value input
+- we: Write Enable
+- rd: Destination Register
+- rAddr1: Source Register 1
+- rAddr2: Source Register 2
 
-![Register_File](https://github.com/user-attachments/assets/ea931b3d-1153-42d7-8280-fce8bdaca4b7)
+Outputs
+- PC_Out: Program Counter value output
+- rs1: Source Register 1 value
+- rs2: Source Register 2 value
+
+![image](https://github.com/user-attachments/assets/bbc3d9a2-3a09-4ea5-a6c5-f2d0f5956db9)
 
 ## ALU
 
@@ -96,58 +87,19 @@ I will use the `funct3` bit fields of the instruction to give to the ALU as the 
 
 ### ADD
 
-For the first submodule of the ALU, I will create a 32-bit adder. I could just use Logisim's built-in adder module, but I want to manually implement a more advanced version of an adder circuit such as a [Carry Lookahead adder](https://www.geeksforgeeks.org/carry-look-ahead-adder/#) just for fun.
-
-<ins>Half Adder</ins>
-
-My half adder is a standard half adder unit with S = A XOR B and C = A AND B.
-
-![Half_Adder](https://github.com/user-attachments/assets/cbc6d437-a7e9-493d-bbe5-8abd63c5ee47)
-
-<ins>Full Adder</ins>
-
-For a classic full adder, it combines 2 half adders along with an OR gate for the carry out.
-
-![Full_Adder](https://github.com/user-attachments/assets/96fc243c-4d45-4aea-b38f-303b67594bc5)
-
-<ins>4-Bit Carry Generator</ins>
-
-For our CLA, I will preemptively generate 4 carry bits with one singular carry in. I could try to generate all 32 carry bits, but that is not reasonable. 4 carry bits is large enough at that. One of the biggest pitfalls of the CLA is while it is fast, it gets complex and way too time-consuming to create for a large number of bits. The only reason I even managed to create a CLA4 block was at least Logisim allowed me to copy and paste the same sub-circuit.<br>
-
-For me to create a 32 bit adder with this sub-block, I will need to cascade the CLA4 block 8 times. Yes, that means carry bits will still ripple through these CLA blocks, but having 8 carry bits ripple is a lot better than 32 for a classical Ripple Carry Adder. In a logic simulator that doesn't take propagation delay into account, it doesn't matter, but I still wanted to implement this for my own learning purposes.<br>
-
-Propagate: `Pi = Ai ⊕ Bi`<br>
-Generate: `Gi = Ai ∧ Bi`<br>
-
-Carry: C(i+1) = Gi ∨ (Pi ∧ Ci) = (Ai ∧ Bi) ∨ ((Ai ⊕ Bi) ∧ Ci)
-
-- C0 = Cin<br>
-- C1 = G0 ∨ (P0 ∧ C0) = `(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`<br>
-- C2 = G1 ∨ (P1 ∧ C1) = (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`))<br>
-- C3 = G2 ∨ (P2 ∧ C2) = (A2 ∧ B2) ∨ ((A2 ⊕ B2) ∧ (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`)))<br>
-- C4 = G3 ∨ (P3 ∧ C3) = (A3 ∧ B3) ∨ ((A3 ⊕ B3) ∧ ((A2 ∧ B2) ∨ ((A2 ⊕ B2) ∧ (A1 ∧ B1) ∨ ((A1 ⊕ B1) ∧ (`(A0 ∧ B0) ∨ ((A0 ⊕ B0) ∧ Cin)`)))))<br>
-
-**As you can see, as the bits increase, the complexity increases dramatically, which is probably why when you Google "32-bit Carry Lookahead adder", the most you'll find is design with cascaded carry lookadhead sub blocks.**
-
-![CLA4](https://github.com/user-attachments/assets/8a518fae-b6e5-46ac-b4fb-2c6a99be1b1e)
-
-<ins>32-Bit Carry Lookahead Adder</ins>
-
-Now, all I have to do is cascade 8 CLA4 blocks for a 32-bit adder module.
-
-![Adder](https://github.com/user-attachments/assets/95e4242f-06e8-489c-83db-3429e80fd39e)
+Because I'm stubborn, I want to structurally design the CPU. For the adder, I want to implement a [Carry Lookahead adder](https://www.geeksforgeeks.org/carry-look-ahead-adder/#) just for fun.
 
 ### SUB
 
-I'm going to add to the adder (yes, that pun was intended) by negating the B input. Remember, A - B is simply A + (-B).  I could just put in the "Subtractor module" but I want to share the same adder module for both functions considering in the RISC-V ISA, the SUB instruction is literally just the ADD instruction with one bit change (funct7[5] = 1). I'll use that bit change to mux out a positive or negative secondary operand while keeping the ADD and SUB instruction using the same funct3 ALU opcode. I've also added in a multiplexer to connect the ALU opcode bit field and an additional mux to select between B and -B for addition or subtraction.
+I'm going to add to the adder (yes, that pun was intended) by negating the B input. Remember, A - B is simply A + (-B).  I could just put in the "Subtractor module" but I want to share the same adder module for both functions considering in the RISC-V ISA, the SUB instruction is literally just the ADD instruction with one bit change (funct7[5] = 1). We will call this bit "negate" for the ALU mux between ADD and SUB. The negate input will be controlled by the control unit. When negate = 0, Sum = A + B + (Cin = 0) = A + B. When negate = 1, "Sum" = A + ~B + (Cin = 1) = A - B.
 
-![Add_Sub](https://github.com/user-attachments/assets/6a41d19e-a5a7-4863-a54e-1f8a1e2e8227)
+![image](https://github.com/user-attachments/assets/d1c0ec80-ec4c-4ac6-b884-dd1be619e27c)
 
 ### Shift Left Logical
 
-Up next is the Shift Left Logical (SLL) instruction. This will be a simple addition. I will just add in Logisim's built-in shifter module.
+Up next is the Shift Left Logical (SLL) instruction.
 
-![Shift_Left_Logical](https://github.com/user-attachments/assets/476d8b25-9d4d-4576-8957-c82ff72d9e2d)
+![image](https://github.com/user-attachments/assets/3aecc7e3-744e-4c42-86a8-fc125d50275b)
 
 ### Set if Less Than (Signed)
 
@@ -156,69 +108,94 @@ For the Set if Less Than (SLT) instruction, I will need to add flags for the ALU
 - N = Result is Negative
 	- Result is negative if the most significant bit, Result[31] is 1. The most significant bit determines the sign and if it is 1, that means the value is negative.
 	- `N = Result[31]`
+        - ![image](https://github.com/user-attachments/assets/40c042f0-7575-45dd-91d1-f7e21423cbb3)
 - Z = Result is Zero
 	- Result is zero if the 32-bit NOR gate is 1. Remember, a NOR gate can only be 1 if both values are zero.
 	- `Z = Result[31] ⊽ Result[30] ⊽ ... Result[1] ⊽ Result[0]`
+        - ![image](https://github.com/user-attachments/assets/42e3e852-c3d0-4939-8769-5bd7c7847757)
 - C = Carry Out
-	- We will use the carry out from the CLA32 block for this, but that's not enough. There can only be a carry out on only addition or subtraction operations (when ALU_Op = 000). We can use a 3-input NOR gate for this and then AND that with the carry out.
-	- `C = (ALU_Op[2] ⊽ ALU_Op[1] ⊽ ALU_Op[0]) ∧ Cout`
+	- We will use the carry out from the CLA32 block for this
+        - ![image](https://github.com/user-attachments/assets/82d72b04-91a9-4276-a78b-ff03d851b9b2)
 - V = Overflow
 	- The result overflowed if these conditions are true:
 		1. The A operand and Sum have different signs.
 			- `A[31] ⊕ Sum[31]`
 		2. Either the A and B operands have the same sign and the ALU is performing addition OR the A and B operands have different signs and the ALU is performing subtraction.
-			- `((A[31] ⊙ B[31]) ∧ ¬ALU_Src) ∨ ((A[31] ⊕ B[31]) ∧ ALU_Src)`
-	- `V = (A[31] ⊕ Result[31]) ∧ (((A[31] ⊙ B[31]) ∧ ¬ALU_Src) ∨ ((A[31] ⊕ B[31]) ∧ ALU_Src))`
+			- `((A[31] ⊙ B[31]) ∧ ¬Negate) ∨ ((A[31] ⊕ B[31]) ∧ Negate)`
+	- `V = (A[31] ⊕ Sum[31]) ∧ (((A[31] ⊙ B[31]) ∧ ¬Negate) ∨ ((A[31] ⊕ B[31]) ∧ Negate))`
 
-![Adding_Status_Flags](https://github.com/user-attachments/assets/b1887571-e4a2-49b6-a643-5b22b570232b)
+![image](https://github.com/user-attachments/assets/c00098c3-65fd-4f92-acb7-ee5ff79f7dd2)
 
 Now that I've added flags to the ALU, I can use these flags for comparisons using *Table 5.2* from the Digital Design book. According to the table, A is less than B as signed values if (A + (-B)) causes `Sum[31] ⊕ V` to be true. 
 
-![SLT](https://github.com/user-attachments/assets/96268692-d815-4ae7-b8e5-706ba2992c45)
-
-**Note: The reason I omitted one of the conditions for Overflow from the Digital Design book was because I need to take into account that other instructions that need to use the adder such as SLT/SLTU don't share the same opcode as ADD/SUB.**
+![image](https://github.com/user-attachments/assets/12fcd4fa-173f-4557-b07a-5545351f5225)
 
 ### Set if Less Than (Unsigned)
 
 I will do the exact same thing from SLT except this time the comparison will be unsigned. To determine if A < B as unsigned, `¬Cout` must be true.
 
-![SLTU](https://github.com/user-attachments/assets/c0a29d1f-dc94-4f3b-a24a-29183cc27e91)
+![image](https://github.com/user-attachments/assets/39d974c9-2454-4f7e-913c-695aa25da7d3)
 
 ### XOR
 
 This one is pretty easy. I just simply added a 32-bit XOR gate for this one.
 
-![XOR](https://github.com/user-attachments/assets/f86a1101-f363-43c1-9cd3-82415bf64188)
+![image](https://github.com/user-attachments/assets/6ec14877-9cfa-4031-94a5-b59a1869c5ca)
 
 ### Shift Right Logical
 
 Similarly to the Shift Left Logical, I will add in the shifter module but instead set it up in Logical Right Shift mode.
 
-![Shift_Right_Logical](https://github.com/user-attachments/assets/1c6a4149-bb1e-45db-9e08-ef6cfb2d19e0)
+![image](https://github.com/user-attachments/assets/d7f3a8e7-d655-4912-b3c3-1881944e688e)
 
 ### Shift Right Arithmetic
 
 Since the SRA instruction shares the same opcode with SRL, I will use the special bit to differentiate the two similarly with ADD vs SUB. I will mux out the two logical shift and arithmetic shift with a multiplexer.
 
-![Shift_Right_Arithmetic](https://github.com/user-attachments/assets/e6a23c79-e7ab-4d95-9202-5e59b4a3f30e)
+![image](https://github.com/user-attachments/assets/48475383-d133-4b97-bc41-36e5512133a6)
 
 ### OR
 
 I just simply added a 32-bit OR gate for this one.
 
-![OR](https://github.com/user-attachments/assets/b8c8b6d1-0528-4fb5-bda8-663346973435)
+![image](https://github.com/user-attachments/assets/f7e9d03b-4443-4e16-901d-df7e2e088c06)
 
 ### AND
 
-I just simply added a 32-bit AND gate for this one.
+I just simply added a 32-bit AND gate for this one. With the base ALU complete, here is what it looks like:
 
-![AND](https://github.com/user-attachments/assets/afd5d1bd-8850-4a9a-9e70-11c7c4365645)
+![image](https://github.com/user-attachments/assets/d9a20635-fbec-4fc9-bbfa-e88dc1935ccc)
+
+## Control Unit
+
+Instead of using structural modeling to describe the control unit, I will just basic behavioral modeling since that will make adding new instructions easiest. Check `control_unit.v` to see how the control unit works. I just made all the instruction permutations I need in a giant case statement. From the 32-bit instruction, the control unit will have several outputs:
+- ALU_Op: The 3-bit ALU opcode
+- Negate: Signals the ALU to negate B (used for subtraction or comparing A to B for SLT/SLTU)
+- RegWrite: Signals the Register File to write data to a destination register
+- B_Src: Selects whether to use rs2 or the immediate value as B for the ALU
+- MemSigned: Signals the Data Memory block to sign extend dout or not
+- MemWrite: Signals the Data Memory block to store data in memory
+- MemRead: Signals the Data Memory block to load data from memory onto dout
+- MemSize: Signals the Data Memory block whether the data to load or store is a byte (00), a half word (01), or a word (10). MemSize = 11 is an invalid code.
+- BEQ: Instruction is a BEQ instruction
+- BNE: Instruction is a BNE instruction
+- BLT: Instruction is a BLT instruction
+- BGE: Instruction is a BGE instruction
+- BLTU: Instruction is a BLTU instruction
+- BGEU: Instruction is a BGEU instruction
+- LUI: Instruction is a LUI instruction
+- AUIPC: Instruction is a AUIPC instruction
+- JAL: Instruction is a JAL instruction
+- JALR: Instruction is a JALR instruction
+- Valid: Instruction is valid
+
+![image](https://github.com/user-attachments/assets/8b7a934f-fc5c-45cf-927c-b3d3aa42ad8c)
 
 ## CPU Datapath
 
-My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. If I wish to add more to it, I will do that later. Now it's time to connect these blocks together to implement each instruction one at a time.
+My base ALU is now complete with all of the base RV32I arithmetic/logical operations included. Now it's time to connect these blocks together:
 
-![Basic_Blocks_No_Connection](https://github.com/user-attachments/assets/01fb0d39-e527-432e-aafd-e6c9bb04f6e1)
+![image](https://github.com/user-attachments/assets/c5ac7115-5a65-4ae6-a15c-6a273981c98d)
 
 ### Fetching Instructions
 
@@ -226,15 +203,15 @@ For the CPU to even execute anything, it needs to be given instructions. Instruc
 
 The Program Counter value is stored in the `pc` register in the Register file.
 
-![Program_Counter_Fetching_Instruction](https://github.com/user-attachments/assets/6107324d-36ef-4924-a7fe-fd9742006949)
+![image](https://github.com/user-attachments/assets/8e22ad34-d392-442c-8c01-af7431b5f4cd)
 
 To fetch instructions, connect the PC_Out from the register file to the address input of the program memory. I also went ahead and connected the clock and reset pins to the clock and reset inputs of the data memory and register file blocks.
 
-![Connecting_Program_Counter](https://github.com/user-attachments/assets/7f80d549-acbf-4e35-847e-4eb641582b83)
+![image](https://github.com/user-attachments/assets/e18e52c0-d276-41e0-9de0-80140ff63d45)
 
 But to update the program counter and execute the next instruction, I have to add 4 to the program counter and update the program counter value on the next clock cycle.
 
-![Adding_4_to_Program_Counter](https://github.com/user-attachments/assets/6292569f-c020-40f9-86ec-bd67a5c725b1)
+![image](https://github.com/user-attachments/assets/f40315e3-6200-4e1f-bac6-44f36cfa4294)
 
 With this current setup, the CPU can now fetch sequential instructions by always adding 4 to the current program counter. However, the rest of the components need to be attached and eventually I will need to implement branching logic. That will come later.<br>
 
@@ -242,294 +219,123 @@ With this current setup, the CPU can now fetch sequential instructions by always
 
 For the first part of my instructions, I need to initialize the registers with some values. I can't do much of anything when all the register values are zeroes. The *ADDI* instruction will be used to insert 12-bit immediate values. <br>
 
-In the Program Memory module, I can directly edit the instructions in a hex editor and save/load a file.<br>
-
 To implement the `ADDI` function, I first need to break apart and decode the instruction. Instruction[6:0] represent the OpCode. I will input that into the CPU control unit.<br>
 
-Instruction[11:7] is the destination register or the "Write_Register" in my register file.<br>
+Instruction[11:7] is the destination register or the "Write_Register" in my register file and Instruction[14:12] is the funct3 field. Instruction[19:15] is the first source register or "Read Register 1" in my register file. I will split the instruction bits for the Read_Register1 input and put Reg1_out into the "A" port of the ALU. RegWrite from the control unit connects to the `we` port of the Register File. <br>
 
-Instruction[14:12] is the funct3 field, which is the ALU_Op input. The obvious thought is to directly connect funct3 to the ALU_Op, but I will actually input it to the Control Unit since I know there will be some other instructions that may or may not have the ALU operation encodings. I will go ahead and connect funct7[5] or Instruction[30] to the Control Unit as well. Since, for now, there is no logic to determine the ALU_Op and ALU_Src outputs yet, I will just connect a plain wire from the funct3/funct7_5 inputs to the ALU_Op/ALU_Src outputs respectively as shown in the screenshot for the Control Unit below.<br>
-
-![Control_Unit](https://github.com/user-attachments/assets/3119dbf6-9608-4792-8f43-b335f472819c)
-
-Instruction[19:15] is the first source register or "Read Register 1" in my register file. I will split the instruction bits for the Read_Register1 input and put Reg1_out into the "A" port of the ALU.<br>
-
-Instruction[31:20] is the 12-bit sign-extended immediate value to add to the value of the rs1. All I have to do here is place a bit extender that will be sign-extended and connect that to the "B" port of the ALU.<br>
-
-After that, I must make a connection to the Write_Enable input of the Register File. I'll have the Control Unit handle this. For now, there's no logic since we're assuming all ADDI instructions will write to some destination register. So, the RegWrite output will always be 1.
-
-![Control_Unit2](https://github.com/user-attachments/assets/629b7b1d-64ca-4fb7-9dc9-be63f6c80c50)
+Instruction[31:20] is the 12-bit sign-extended immediate value to add to the value of the rs1. All I have to do here is have the 32-bit immediate value be determined by the control unit and connect that to the "B" port of the ALU.<br>
 
 Here is the top-level circuit with the ADDI instruction implemented:
-![ADDI_Implemented](https://github.com/user-attachments/assets/417fc656-423c-4410-a56c-7750fb2568e5)
 
-### ALU Datapath
+![image](https://github.com/user-attachments/assets/cb093f15-1aef-4d1d-977b-481a7d53f401)
+
+### Finishing the Base Datapath
 
 Now that I've implemented the ADDI instruction, it's not too much work to modify the datapath to support the rest of the ALU instructions: `ADD, SUB, SLL, SLLI, SLT, SLTI, SLTU, SLTIU, XOR, XORI, SRL, SRLI, SRA, SRAI, OR, ORI, AND, and ANDI`. I needed to implement ADDI first since I needed a way to initialize registers with values in the program.<br>
 
-I need to connect Instruction[24:20] to Read_Register to represent "rs2", the second register address. I also need to select between the sign-extended immediate from the previous ADDI instruction or Reg2_Out. This will be controlled by the Control Unit.<br>
+I need to connect Instruction[24:20] to Read_Register to represent "rs2", the second register address. I also need to select between the sign-extended immediate from the previous ADDI instruction or Reg2_Out. This will be controlled by the Control Unit.<br>.
 
-![Adding_Wires_for_ADD](https://github.com/user-attachments/assets/b6aa28e4-7236-4bf3-a59c-f0076e70baa7)
-
-In the Control Unit, now I need some logic to control the outputs because, right now, we're just hard-setting these outputs to certain values with no logic. The ALU_Op output will equal the funct3 input ONLY on these specific opcodes:
-- 0010011 (ADDI/SLTI/SLTIU/XORI/ETC)
-- 0110011 (ADD/SUB/SLL/SLT/SLTU/ETC)
-
-Otherwise, the ALU_Op will be all zeroes...for now. The ALU_Src will only equal funct7[5] only on R-type instructions (Opcode = 0110011). Also, ALU_Src will equal 1 for all B-type instructions (Opcode = 1100011) since branches are comparisons and comparing use subtraction. This also means I will likely have to add input pins to the Control Unit for the ALU flags.<br>
-
-The RegWrite output will only equal 1 for instructions with a destination register field:
-- LUI (Opcode = 0110111)
-- AUIPC (Opcode = 0010111)
-- JAL (Opcode = 1101111)
-- JALR (Opcode = 1100111)
-- LB/LH/LW/LBU/LHU (Opcode = 0000011)
-- ADD/SUB/SLT/ETC (Opcode = 0110011)
-- ADDI/SLTI/XORI/ETC (Opcode = 0010011)
-
-The B_Src will only equal 1 for instructions that use an immediate value instead of a secondary register value.
-- LUI (Opcode = 0110111)
-- AUIPC (Opcode = 0010111)
-- JAL (Opcode = 1101111)
-- JALR (Opcode = 1100111)
-- LB/LH/LW/LBU/LHU (Opcode = 0000011)
-- SB/SH/SW (Opcode = 0100011)
-- ADDI/SLTI/XORI/ETC (Opcode = 0010011)
-
-![Control_Unit](https://github.com/user-attachments/assets/080e21ca-2c8a-4a94-afd8-70443ee035d1)
-
-This is the completed circuit for the ADD instruction.
-
-![Completed](https://github.com/user-attachments/assets/d2189e28-3aa5-442b-ae57-61103b2f837d)
+![image](https://github.com/user-attachments/assets/13ba1485-ab8f-4978-86c0-457cd9a2f800)
 
 ### Store and Load
 
-Now all of the ALU operations are implemented and the datapath has been set up for them. It's time to implement memory-based instructions (store/load). To implement the store instructions (SB/SBU/SH/SHU/SW), I have to make more adjustments to the Control Unit. The Control Unit now has to output these signals:
+Now all of the ALU operations are implemented and the datapath has been set up for them. It's time to implement memory-based instructions (store/load). MemSigned from the Control Unit connects to `signext` of the Data Memory block. MemWrite goes to the store port. MemRead goes to the load port. MemSize[1:0] goes to size[1:0]. The ALU result connects to the addr port. rs2 from the Register File connects to din.
 
-- MemSigned: This signals to the Data memory controller to sign extend a loaded value.
-	- This signal only goes high only on these load instructions: LB and LH
-- MemWrite: This enables the data memory block to store a value.
-	- This signal only goes high on store instructions (SW/SH/SB)
-- MemRead: This enables the data memory block to read a value.
-	- This signal only goes high on load instructions (LW/LH/LHU/LB/LBU)
-- Size_Flag: This tells the data memory block if the CPU is storing/loading a byte, a half word, or full word
-	- Size_Flag[1]: Since Size_Flag = 11 means invalid, I actually only care about when Size_Flag[1] is zero. Size_Flag[1] is zero only on these instructions: LB, LBU, LH, LHU, SB, and SH.
-	- Size_Flag[0]: Since Size_Flag = 11 means invalid, I actually only care about when Size_Flag[0] is zero. Size_Flag[0] is zero only on these instructions: LB, LBU, LW, SB, and SW.
+![image](https://github.com/user-attachments/assets/b86ff9b5-751e-4822-9411-19be173f7fb6)
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/fd284376-c106-4d99-912a-68a4f9981d9c)
+Finally, I need to mux between dout and the ALU result. The selection bit will be MemRead since on load instructions, the data output from the Data Memory block will be used.
 
-In the top-level circuit, I need to connect the ALU result to the Address port of the data memory since the ALU will add offsets for target address on data memory. Also, I'll connect the new outputs of the control unit to the appropriate ports of the data memory. Since for store instructions, rs2 is the source register that carries the value to store in data memory, I'll connect Reg2_Out to Data_In of the Data Memory block.<br>
-
-![Connecting_to_Data_Memory](https://github.com/user-attachments/assets/57d22cf9-f4f0-44b1-a4db-62a7f7250618)
-
-Because the store instruction now has the immediate bits separated, the CPU needs to control two different immediate sources: one from Instruction[31:20] or Instruction[31:25,11:7]. To select between the two, I'll use a multiplexer and the MemWrite output from the Control Unit will act as the selector since the CPU uses Instruction[31:25,11:7] to generate the immediate only on store instructions.
-
-![Immediate_Source](https://github.com/user-attachments/assets/d1585a44-e2ea-414f-99e3-d75cc9700c63)
-
-For the final piece of the puzzle, now I need to connect Data_Out from the Data Memory block to the Write_Data that is already taken by the ALU Result. I will simply add another multiplexer that will select whether to use the ALU Result or the Data Out from memory. The MemRead output from the Control Unit will act as the selector.
-
-![Connecting_Memory_to_Regfile](https://github.com/user-attachments/assets/55cdf99c-1ad9-4d96-87de-a249eb45809a)
+![image](https://github.com/user-attachments/assets/8d98c116-c5b8-4699-bdee-5c54cc9824fb)
 
 ### Conditional Jumps
 
-I have now successfully implemented the load and store commands. We're getting close to a fully working single-cycle CPU. But there's a problem. Up until this point, my programs were running sequentially. I now need to implement branching instructions.<br>
+I have now successfully implemented the load and store commands. We're getting close to a fully working single-cycle CPU. But there's a problem. I now need to implement branching instructions; otherwise, programs will just run exactly in order.<br>
 
-To support branching instructions, the CPU needs to choose between using (PC + 4) or (PC + Sign_Extended_Immediate). In branch instructions, the immediate field is broken up into multiple fields.
-- Instruction[31] = Immediate[12]
-- Instruction[30:25] = Immediate[10:5]
-- Instruction[11:8] = Immediate[4:1]
-- Instruction[7] = Immediate[11]
+To support branching instructions, the CPU needs to choose between using (PC + 4) or (PC + Sign_Extended_Immediate).<br>
 
-I have to expand the immediate source multiplexer to support 4 sources of immediates:
-- 00 = I-Type Immediate = Sign_Ext(Instruction[31:20])
-- 01 = S-Type Immediate = Sign_Ext(Instruction[31:25,11:7])
-- 10 = B-Type Immediate = Sign_Ext({Instruction[31,7,30:25,11:8],1'b0})
-- 11 = Invalid (For this, I'll connect an immediate of 0 as a default but the control unit will be designed to where this case should never happen)
+![image](https://github.com/user-attachments/assets/5ecb9630-715c-4de1-88ef-1064d621b83b)
 
-![Adding_Immediate_Source](https://github.com/user-attachments/assets/05737251-37e9-4d39-8ab9-862ccdf845f1)
+In the block design, I created a new sub-block to help determine if a branch will be taken.
 
-In the control unit, I already connected the ALU flags (Negative, Zero, Carry, and Overflow) as inputs and I will use these to determine to take a branch or not based on the instruction:
-- BEQ: A branch is taken when rs1 = rs2 (Zero = 1)
-- BNE: A branch is taken when rs1 =/= rs2 (Zero = 0)
-- BLT: A branch is taken when rs1 < rs2 (Negative ⊕ Overflow = 1)
-- BGE: A branch is taken when rs1 >= rs2 (Negative ⊙ Overflow = 1)
-- BLTU: A branch is taken when rs1 < rs2 (Carry = 0)
-- BGEU: A branch is taken when rs1 >= rs2 (Carry = 1)
+![image](https://github.com/user-attachments/assets/89f6883d-2f19-4639-9f18-59b60e4042f4)
 
-Also, I made another circuit optimization by replacing the routing for funct3 field to a decoder to make the circuit slightly simpler.<br>
+![image](https://github.com/user-attachments/assets/e56c43df-a184-4612-95d9-dbe80a2809e4)
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/ec8e2f94-5a38-4042-9ef1-5bb1165f4d93)
+### Upper Immediate (Finishing Base ISA)
 
-With the new BranchFlag output from the Control Unit, I simply just connected that to a mux and added an additional mux to select (PC + 4) or (PC + Immediate).
+To finish the RV32I, I added multiplexers to accommodate the LUI, AUIPC, JAL, and JALR instructions. For LUI instructions, a multiplexer needs to select between rs1 and 0 so rd = 0 + immediate.
 
-![Attaching_BranchFlag](https://github.com/user-attachments/assets/ab66bb61-157c-4a3b-a857-73a6c7bb955b)
+![image](https://github.com/user-attachments/assets/92013d48-61af-4d35-be46-770f0cb79651)
 
-### Upper Immediate
+For AUIPC and JAL instructions, two more multiplexers are needed. One mux selects between the LUI mux output and the Program Counter input. This is so we can add the current program counter with some number to store in a destination register.
 
-In the Control Unit, I created two more outputs:
-- LUI_Flag
-- AUIPC_Flag
+![image](https://github.com/user-attachments/assets/7f8d9623-5114-4327-a576-3c498e37aaf1)
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/97c1e487-7574-4430-bd51-cccbc644b8e7)
+The other MUX selects between the B_Src mux and the +4 constant so for JAL instructions, the result will be PC + 4 stored into `rd`. For AUIPC, the result will be PC + imm into `rd`. 
 
-The reason is I may need to create more datapath modifications to accommodate the U-type instructions. For LUI and AUIPC instructions, I need to create an additional immediate source. This immediate source takes Instruction[31:12] and create an immediate at the upper 20 bits and the lower 12 bits are zeroed out. I will create another mux to select between this immediate source or the others. 
+![image](https://github.com/user-attachments/assets/9c116d25-b0dd-49f3-8f5e-af9e37398847)
 
-![Additional_Immediate_Source](https://github.com/user-attachments/assets/3feb624a-cef9-4521-8802-7fcef78c164a)
+For the final piece, for JALR instructions, two more muxs are needed. One to select between the ALU_Memory Mux and `PC + 4`. For JALR instructions, PC + 4 can be stored in a destination register. Also, the jump address will be calculated by the ALU, so we will pass that directly into the PC_In input.
 
-After creating another immediate source, I created other mux to determine the A operand of the ALU. One for the PC for the AUIPC instruction. In that instruction, the ALU will calculate (PC + Immediate[31:12]), so I need to put the Program Counter value into A. For the LUI instruction, I don't want the Regfile to output any of the internal register values since the rs1 and rs2 fields are covered by the Immediate[31:12], so it's possible for a non-zero value to be passed into the Read_Register1 input. To counter this, I placed another mux to where if LUI_Flag = 0, the normal Reg1_Out will pass through. If LUI_Flag = 1, a value of zero is passed through since the ALU Result will be (0 + Immediate[31:12]). I don't want a nonzero value added onto the immediate.
+Here is my [block design circuit PDF](https://github.com/user-attachments/files/17091499/riscv.pdf)
 
-![Top-Level-Circuit](https://github.com/user-attachments/assets/711d90c9-8ad1-4674-b2c7-575969fa341d)
+## Verifying RV32I
 
-### Completing the Base ISA
+To help with debugging, I'm going to use ILAs (Internal Logic Analyzers). I will add the ILA in the Register File to spoof the data.
 
-There are two instructions left to implement: Jump-and-Link (JAL) and Jump-and-Link-Regster (JALR). These instructions unconditionally change the program counter, resulting in a jump. In the Control Unit, I'm going to be lazy and add two outputs for the JAL and JALR AND gates.
+![image](https://github.com/user-attachments/assets/06fd46b3-328b-43fa-8ad8-2dd3ddca61e1)
 
-![Control_Unit_Modifications](https://github.com/user-attachments/assets/9e0fed9f-1ed5-44fe-bcaf-02cf4b2896d7)
+To use a sample program, I used [RISC-V Sample Programs](https://github.com/riscv-software-src/riscv-tests). To get this to work, I need to install the [RISC-V GNU toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain).
 
-In the top level, I need to add yet another immediate source. This time, whenever a JAL instruction is detected, the immediate generated will be SignExtended{Instruction[31], Instruction[19:12], Instruction[20], Instruction[30:21], 1'b0}. Now that there are branch-type and jump-type instructions, I have to tie the select of the PC Source mux to the JAL and JALR flags now. What I'll do is OR the BranchFlag and JAL_Flag outputs and put that into the select of the MUX.
+After installing the toolchain, I configured and compiled the assembly code in the riscv-test repository. After compilation, I created object dumps for the programs.
 
-![Additional_Immediate_Source](https://github.com/user-attachments/assets/8aa2fa9f-0d9f-4c2d-ae15-d95f2150f6bd)
+`risc64-unknown-elf-objcopy -O binary (SRC) (DEST)`
 
-After that, I have to create 3 more MUX.
+After creating the object dump, I translated the binary code into a hexdump: 
 
-- Right before the B port of the ALU, I have to select between (Reg2_Out or Immediate) or the constant 4. In JAL instructions, I have to store PC + 4 in the destination register. The AUIPC already forwards the PC value so I'll use that to add PC + 4 from the ALU and place the result into the destination register.
-- Right before the Write_Data port of the Regfile, I need to select between the (ALU_Result or Memory_Result) or PC + 4. The reason for this is for JALR, I need to use the ALU to calculate rs1 + immediate for the new PC value.
-- Right before the PC_In port of the Regfile, I need to select between (PC + 4) or (PC + Imm). This is probably not the most efficient way to solve this structural dependency issue, but I need to swap between using PC + 4 or PC + Imm from the PC_Adder or the ALU. I hope that the final circuit below will make my intentions a bit clearer.
+`hexdump -v -e '4/1 "%02x" "\n"' (SRC).dump > (DEST).mem`
 
-![Complete_Circuit](https://github.com/user-attachments/assets/148b7726-e3a3-4f12-942d-f5fe1cf46f21)
+Finally, add the memory file.
 
-We now have a complete base CPU that utilizes the RV32I architecture. Yes, I am aware that my architecture leaves much to be desired and there is much room for improvement. The first step beyond this design is to extend the architecture to support 64 bits since Logisim is capable of handling 64 bit data for the memory elements.
+![image](https://github.com/user-attachments/assets/c5955022-4bdd-450b-a587-c4ea99312093)
 
-# Part II: RV64I
-
-Just for fun, I want to extend my 32-bit CPU into a 64-bit one and design it to accommodate the RV64I ISA. According to the released spec, RV64I widens XLEN (register data length) to 64 bits. The instructions are still all 32 bits, which makes things easy for me to port over my design. There are, however, some extra instructions and changes I need to make:
-
-- ADDIW: Adds the sign-extended 12-bit immediate to rs1 and produces a 32-bit result, ignoring overflow. Basically, the result's upper 32 bits will be zeroed out.
-- ADDW/SUBW: Adds or subtracts rs1 and rs2's 32-bit values and produce a 32-bit result, ignoring overflows.
-- SLLI/SRLI/SRAI: Instruction[25] is now used as shamt[5]. In RV32I, that bit was zero since the shift amount (shamt) field was only 5 bits. For RV64I, it's 6 bits. 
-- SLLIW/SRLIW/SRAIW: Uses the original RV32I instruction where the shamt field is limited to 5 bits. Instruction[25] is reserved (zeroed out) and whatever the result from these instructions are will have their upper 32 bits zeroed out for a proper 32-bit.
-- LD loads a 64-bit value to rd.
-- LW loads a 32-bit value from memory and sign-extends the value to 64-bits. `LWU` instruction is added to not sign extend the result to 64-bits. 
-
-## Upgrading the Regfile
-
-First thing I need to do to upgrade my CPU to 64 bits is to change the internal registers in the Internal_Registers block. All I did was change everything from 32 bits to 64 bit lengths.
-
-![Upgrading_Regfile](https://github.com/user-attachments/assets/d0eadb54-3245-4311-9f3d-70e5c23399b1)
-
-## Upgrading the Program Memory
-
-![Upgrading_Program_Memory](https://github.com/user-attachments/assets/8b824b08-491e-4f42-acca-3551bf3f8d57)
-
-## Upgrading the Data Memory
-
-I need to make some slight changes to the RAM block of my data memory unit since we're now adding additional parameters to how we load and store data.
-- Store/Load Byte
-   - Stores/Loads 8 bits (Sign extend value when loading)
-- Store/Load Byte (Unsigned)
-   - Stores/Loads 8 bits (Treats value as unsigned)
-- Store/Load Half Word
-   - Stores/Loads 16 bits (Sign extend value when loading)
-- Store/Load Half Word (Unsigned)
-   - Stores/Loads 16 bits (Treats value as unsigned)
-- Store/Load Word
-   - Stores/Loads 32 bits (Sign extend value when loading)
-- Store/Load Word (Unsigned)
-   - Stores/Loads 32 bits (Treats value as unsigned)
-- Store/Load Long Word
-   - Stores/Loads 64 bits
-
-### RAM Block
-
-In my RAM block, I conveniently have a Size Flag code that was reserved as "Invalid". I can use this to designate "Store/Load Long Word", which will load or store 64 bit long words.
-
-![Upgrading_RAM_Block](https://github.com/user-attachments/assets/bd5d130c-9e82-4741-b85f-0a50b8809396)
-
-### Data Memory Circuit
-
-After upgrading the RAM block, upgrading the outer Data Memory block is simple.
-
-![Upgrading_Data_Memory](https://github.com/user-attachments/assets/e203eaec-d9e7-402e-808e-c2033aeba422)
-
-## Upgrading the ALU
-
-Upgrading the ALU requires a few changes.
-
-### Adder
-
-I need to add 8 more CLA4 blocks to create a CLA64 block and added a Cin input to fix the comparison logic.
-
-![Improved_CLA](https://github.com/user-attachments/assets/c8533e40-b3e1-41dc-a66e-313c0c3aa646)
-
-After upgrading the ALU Adder, I also wanted to rename the "ALU_Src" input to "Negate" to make it more obvious of what it does.
-
-![Improved_ALU](https://github.com/user-attachments/assets/afebe929-550c-42c9-82d8-eb591bb0a8ee)
-
-## Upgrading the Control Unit
-
-To upgrade the control unit, I want to completely overhaul the control unit. Credit to [sarvel](https://sarvel.xyz/) for bringing this to my attention, but it is more realistic for me to implement the control unit / instruction decoding process via ROM than hardwiring combinational logic. I will save the ROM data contents as `Microcode`. I will also add additional outputs. The WordFlag signals that a "word instruction" is being executed, which means the upper 32-bits are ignored. The valid signals that a valid instruction is detected. This may be changed later, but to exercise a slight bit of foresight, I want the branch to be determined outside of the control unit / instruction decoder to be more "pipeline-friendly". 
-
-![Control_Unit_ROM](https://github.com/user-attachments/assets/dee04341-4e5e-4c96-9ae3-817ab5a62d21)
-
-I've added a [new wiki page](https://github.com/Dishoungh/cpu/wiki/Instruction-Decoding-Table) for my decoding table.
-
-## Verifying RV64I
-
-This credit goes to [saahm](https://github.com/saahm) for teaching me about [riscv-tests](https://github.com/riscv-software-src/riscv-tests). This is a repository dedicated to testing RISC-V CPUs. From what I've been told, there are fail/pass cases to tell if the CPU is working as it should be or not. This will definitely be worth a try.
-
-To do this, I need to install the [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain). There are installation instructions included in the repo README. This comes with a version of GCC and other compilers for the RISC-V architecture. Along with that, I can use the toolchain to compile a series of sample programs in the riscv-tests repository.
-
-After getting the toolchain and compiling the test programs in the riscv-test repo, I used `objcopy` to dump the .elf into a .dump file.
-
-`riscv64-unknown-elf-objcopy -O binary ./(ELF) ./(FILE).dump`
-
-Then, I hexdumped the little-endian instruction data into a .hex file.
-
-`hexdump -v -e '4/1 "%02x" "\n"' ./(FILE).dump ./(FILE).hex`
-
-In Logisim, I had to make some slight adjustments. First, apparently, the RV64I doesn't have 64-bit instructions. At first, I thought the RV64I instruction set just zero-extended the instruction data. This is an easy fix. Just simply select the "Quad" option in the program ROM and change the PC + 8 back to PC + 4 and it should work again like RV32I.
-
-![Fixing_Program_Memory](https://github.com/user-attachments/assets/738276f3-4e8b-4bdf-89f5-99ff7a8c2ce2)
-![Changed_Branch_Structure](https://github.com/user-attachments/assets/ff00e4f4-06ac-41c5-bcea-7ca9afccd698)
-
-Now, all I have to do is enter the hex contents in Logisim using the ROM hex editor (v3.0 hex, bytes, auto, little-endian).
-
-# Part III: RV64IM
+# Part II: RV32IM
 
 [TBD]
 
-# Part IV: RV64IMF
+# Part III: RV32IMF
 
 [TBD]
 
-# Part V: RV64IMFD
+# Part IV: RV32IMFD
 
 [TBD]
 
-# Part VI: RV64IMFD+Zicsr
+# Part V: RV32IMFD+Zicsr
 
 [TBD]
 
-# Part VII: RV64IMAFD+Zicsr
+# Part VI: RV32IMAFD+Zicsr
 
 [TBD]
 
-# Part VIII: RV64IMAFD+Zicsr+Zifencei (RV64G)
+# Part VII: RV32IMAFD+Zicsr+Zifencei (RV32G)
 
 [TBD]
 
-# Part IX: Pipelined Microarchitecture
+# Part VIII: Pipelined Microarchitecture
 
 [TBD]
 
-# Part X: Branch Prediction
+# Part IX: Branch Prediction
 
 [TBD]
 
-# Part XI: Out-of-Order Execution
+# Part X: Out-of-Order Execution
 
 [TBD]
 
-# Part XII: Privileged Spec
+# Part XI: Privileged Spec
 
 [TBD]
 
@@ -542,4 +348,3 @@ Here are some useful online resources I frequently referenced to help me design 
 * [All About Circuits](https://www.allaboutcircuits.com/textbook/digital/)
 * [GeeksforGeeks](https://www.geeksforgeeks.org/digital-electronics-logic-design-tutorials/)
 * [Neso Academy - Digital Electronics YouTube Playlist](https://www.youtube.com/playlist?list=PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm)
-

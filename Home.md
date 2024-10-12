@@ -299,46 +299,6 @@ Finally, add the memory file.
 
 ![image](https://github.com/user-attachments/assets/c5955022-4bdd-450b-a587-c4ea99312093)
 
-# Part II: RV32IM
-
-[TBD]
-
-# Part III: RV32IMF
-
-[TBD]
-
-# Part IV: RV32IMFD
-
-[TBD]
-
-# Part V: RV32IMFD+Zicsr
-
-[TBD]
-
-# Part VI: RV32IMAFD+Zicsr
-
-[TBD]
-
-# Part VII: RV32IMAFD+Zicsr+Zifencei (RV32G)
-
-[TBD]
-
-# Part VIII: Pipelined Microarchitecture
-
-[TBD]
-
-# Part IX: Branch Prediction
-
-[TBD]
-
-# Part X: Out-of-Order Execution
-
-[TBD]
-
-# Part XI: Privileged Spec
-
-[TBD]
-
 # Helpful Resources
 
 Here are some useful online resources I frequently referenced to help me design my CPU:
